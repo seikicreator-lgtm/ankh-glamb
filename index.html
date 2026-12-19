@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ANKH GLAMB | ヘアメイク スタンプ＆顧客管理</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -971,9 +973,9 @@
     }
     .btn-visit-inside {
       margin-top: 4px;
-      font-size: 17px;
+      font-size: 21px;
       letter-spacing: 0.08em;
-      padding: 15px;
+      padding: 16px;
     }
 
     /* トースト */
@@ -1133,7 +1135,7 @@
       </div>
 
       <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">
-        Version <span id="appVersionText">V1.8</span>
+        Version <span id="appVersionText">V1.9</span>
       </div>
     </section>
   </main>
@@ -1203,11 +1205,24 @@
     </div>
   </div>
 
+  
+  <!-- 20回達成モーダル -->
+  <div class="modal-backdrop" id="achieveModal">
+    <div class="modal" style="text-align:center; padding:28px 20px;">
+      <div style="font-size:40px; line-height:1; margin-bottom:12px;">🎉</div>
+      <div style="font-size:20px; font-weight:700; color:var(--navy); margin-bottom:8px;">20回達成！</div>
+      <div style="font-size:14px; color:var(--text-sub); margin-bottom:20px; line-height:1.5;">
+        無料カット権利を<strong style="color:var(--gold-dark);">1回分</strong>付与しました
+      </div>
+      <button class="btn btn-primary" onclick="closeModal('achieveModal')">OK</button>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = 'V1.8';
-    const STORAGE_KEY = 'ankh_glamb_app_v1_8';
+    const APP_VERSION = 'V1.9';
+    const STORAGE_KEY = 'ankh_glamb_app_v1_9';
     const STAFF_COLORS = ['blue', 'gold', 'rose', 'purple', 'orange', 'teal'];
 
     let state = null;
@@ -1696,7 +1711,11 @@
       });
       saveState();
       closeModal('recordModal');
-      showToast(achievedFreeCut ? '20回達成！無料カット権利を付与しました' : '記録しました');
+      if (achievedFreeCut) {
+        document.getElementById('achieveModal').classList.add('show');
+      } else {
+        showToast('記録しました');
+      }
       renderDetail();
     }
 
