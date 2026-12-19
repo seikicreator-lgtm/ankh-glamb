@@ -418,14 +418,22 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
       width: 28px;
       height: 22px;
       border-radius: 999px;
       border: 1px solid transparent;
-      line-height: 1;
+      line-height: 0;
       flex-shrink: 0;
+      padding: 0;
+    }
+    .shimei-badge svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
     }
 
     /* 6色定義（黒・ネイビー・緑なし） */
@@ -882,6 +890,92 @@
       margin-top: 16px;
     }
 
+
+    /* スタッフ別集計 */
+    .staff-agg-card {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .staff-agg-card:last-child {
+      margin-bottom: 0;
+    }
+    .staff-agg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .staff-agg-count {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .staff-agg-count span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .staff-agg-bar-bg {
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .staff-agg-bar {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .bar-blue { background: #2563EB; }
+    .bar-gold { background: #CA8A04; }
+    .bar-rose { background: #E11D48; }
+    .bar-purple { background: #9333EA; }
+    .bar-orange { background: #EA580C; }
+    .bar-teal { background: #0D9488; }
+    .staff-agg-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .staff-agg-casts {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .staff-agg-cast-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .summary-card.clickable {
+      cursor: pointer;
+    }
+    .free-cut-list-card {
+      margin-bottom: 14px;
+    }
+    .btn-visit-inside {
+      margin-top: 4px;
+      font-size: 17px;
+      letter-spacing: 0.08em;
+      padding: 15px;
+    }
+
     /* トースト */
     #toast {
       position: fixed;
@@ -968,7 +1062,6 @@
       <div class="card" id="detailProfile"></div>
       <div class="card" id="detailStampCard"></div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="openRecordModal('hairset')">＋ ヘアセット1回記録（+1）</button>
         <button class="btn btn-outline" id="btnFreeCut" onclick="openRecordModal('free_cut')">✂️ 無料カットを使用する</button>
       </div>
       <div class="card">
@@ -990,14 +1083,18 @@
         <button class="period-btn" onclick="shiftReportDate(1)">次へ ＞</button>
       </div>
       <div class="summary-grid" id="reportSummary"></div>
+      <div class="card free-cut-list-card" id="freeCutListCard" style="display:none;">
+        <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">無料カット利用者一覧</div>
+        <div id="freeCutListBody"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">スタッフ別集計</div>
+        <div id="reportStaffList"></div>
+      </div>
       <div class="card">
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">店舗別・来店キャスト一覧</div>
         <select id="reportStoreFilter" class="select" style="margin-bottom:4px;" onchange="renderReport()"></select>
         <div id="reportCastList"></div>
-      </div>
-      <div class="card">
-        <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:8px;">来店ログ一覧</div>
-        <div id="reportLogs"></div>
       </div>
     </section>
 
@@ -1036,7 +1133,7 @@
       </div>
 
       <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">
-        Version <span id="appVersionText">V1.1</span>
+        Version <span id="appVersionText">V1.7</span>
       </div>
     </section>
   </main>
@@ -1109,8 +1206,8 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = 'V1.1';
-    const STORAGE_KEY = 'ankh_glamb_app_v1_1';
+    const APP_VERSION = 'V1.7';
+    const STORAGE_KEY = 'ankh_glamb_app_v1_7';
     const STAFF_COLORS = ['blue', 'gold', 'rose', 'purple', 'orange', 'teal'];
 
     let state = null;
@@ -1122,6 +1219,8 @@
     let reportPeriod = 'day';
     let reportDateStr = '';
     let pinInput = '';
+    let expandedStaff = null;
+    let showFreeCutList = false;
 
     function todayStr(offsetDays = 0) {
       const d = new Date();
@@ -1166,8 +1265,9 @@
         const shimei = i % 2 === 0 ? staffList[i % staffList.length] : '';
         const cid = 'c_' + (i + 1);
 
-        let stamps = (i === 0) ? 0 : (i === 19 ? 19 : (i % 19));
-        let freeCutStock = (i === 0 || (i > 0 && i % 15 === 0)) ? 1 : 0;
+        const seedA = (i * 37 + 13) % 20;
+        let stamps = (i === 0) ? 0 : (seedA === 0 ? 19 : seedA);
+        let freeCutStock = (i === 0 || ((i * 19 + 7) % 17 === 0)) ? 1 : 0;
 
         customers.push({ id: cid, name, kana, storeId: store.id, stamps, freeCutStock, shimei });
 
@@ -1183,14 +1283,27 @@
         }
       }
 
-      // 直近14日間で1日平均約58人来店
-      for (let d = -13; d <= 0; d++) {
+      // 直近3ヶ月（90日間）の来店ログを生成
+      for (let d = -89; d <= 0; d++) {
         const date = todayStr(d);
-        const count = 56 + (Math.abs(d) % 7);
+        const count = 52 + ((Math.abs(d) * 5) % 13);
         for (let k = 0; k < count; k++) {
           const c = customers[(k * 7 + Math.abs(d) * 3) % customers.length];
-          const staffName = staffList[(k + Math.abs(d)) % staffList.length];
-          const isFree = (c.freeCutStock > 0 && k % 45 === 0);
+          let staffName;
+          if (c.shimei) {
+            // 指名あり：基本は指名スタッフ、約20%で別のスタッフ（フリー対応）が入る
+            const useOther = ((k * 13 + Math.abs(d) * 7) % 10) < 2;
+            if (useOther) {
+              const others = staffList.filter(s => s !== c.shimei);
+              staffName = others[(k + Math.abs(d)) % others.length];
+            } else {
+              staffName = c.shimei;
+            }
+          } else {
+            // フリー（指名なし）：色んなスタッフが入る
+            staffName = staffList[(k * 3 + Math.abs(d) * 5) % staffList.length];
+          }
+          const isFree = (((k * 31 + Math.abs(d) * 17) % 97) < 4);
           history.push({
             id: 'h_' + (hId++),
             customerId: c.id,
@@ -1382,7 +1495,7 @@
       listEl.innerHTML = filtered.map(c => {
         const hasFree = c.freeCutStock > 0;
         const shimeiHtml = c.shimei
-          ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}">☆</span>`
+          ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>`
           : '';
         return `
           <div class="customer-card ${hasFree ? 'has-free-cut' : ''}" onclick="openDetail('${c.id}')">
@@ -1405,6 +1518,7 @@
     function openDetail(id) {
       selectedCustomerId = id;
       switchView('detail');
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     /* 顧客詳細 */
@@ -1413,7 +1527,7 @@
       if (!c) return switchView('customers', true);
 
       const shimeiHtml = c.shimei
-        ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}" style="margin-left:8px;">☆</span>`
+        ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}" style="margin-left:8px;"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>`
         : '';
 
       document.getElementById('detailProfile').innerHTML = `
@@ -1437,26 +1551,16 @@
         }
       }
 
-      const bannerNote = (c.freeCutStock > 0 && c.stamps < 20)
-        ? `<div class="free-banner-sub">※前回20回達成分の権利を保有中</div>`
-        : '';
-
       document.getElementById('detailStampCard').innerHTML = `
         <div class="stamp-header">
           <div class="stamp-title-wrap">
             <div class="stamp-title serif">STAMP CARD</div>
-            <div class="stamp-rule">ヘアセット20回でカット1回無料（有効期限なし）</div>
+            <div class="stamp-rule">カット1回無料権利 : ${c.freeCutStock}回分</div>
           </div>
           <div class="stamp-count">${c.stamps} / 20</div>
         </div>
         <div class="stamp-grid">${grid}</div>
-        <div class="free-banner">
-          <div>
-            <div>カット1回無料 権利：${c.freeCutStock}回分</div>
-            ${bannerNote}
-          </div>
-          <div class="nowrap">有効期限なし</div>
-        </div>
+        <button class="btn btn-primary btn-visit-inside" onclick="openRecordModal('hairset')">ご来店</button>
       `;
 
       const btnFree = document.getElementById('btnFreeCut');
@@ -1472,7 +1576,7 @@
               <div>
                 <div style="font-size:13px; font-weight:600;">
                   ${h.date}
-                  <span style="margin-left:6px;">${h.type === 'free_cut' ? '✂️ 無料カット' : 'ヘアセット'}</span>
+                  <span style="margin-left:6px;">${h.type === 'free_cut' ? '✂️ 無料カット' : ''}</span>
                 </div>
                 <div style="margin-top:4px;">
                   <span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span>
@@ -1553,7 +1657,7 @@
         return showToast('無料カット権利がありません（スタンプ20個で1回分付与されます）');
       }
       recordType = type;
-      document.getElementById('recordModalTitle').textContent = type === 'free_cut' ? '✂️ 無料カットを使用' : 'ヘアセット記録';
+      document.getElementById('recordModalTitle').textContent = type === 'free_cut' ? '✂️ 無料カットを使用' : 'ご来店記録';
       document.getElementById('mRecDate').value = todayStr(0);
       document.getElementById('mRecStaff').innerHTML = state.staffList.map(s => `<option value="${s}">${s}</option>`).join('');
       document.getElementById('mRecStaff').value = state.lastStaffName || state.staffList[0] || '';
@@ -1673,9 +1777,101 @@
 
       document.getElementById('reportSummary').innerHTML = `
         <div class="summary-card"><div class="summary-label">ヘアセット回数</div><div class="summary-num">${hairsets}</div></div>
-        <div class="summary-card"><div class="summary-label">無料カット利用</div><div class="summary-num gold">${freeCuts}</div></div>
+        <div class="summary-card clickable" onclick="toggleFreeCutList()"><div class="summary-label">無料カット利用 ${showFreeCutList ? '▴' : '▾'}</div><div class="summary-num gold">${freeCuts}</div></div>
         <div class="summary-card"><div class="summary-label">来店人数</div><div class="summary-num">${uniquePeople}</div></div>
       `;
+
+      // 無料カット利用者一覧
+      const freeCard = document.getElementById('freeCutListCard');
+      if (showFreeCutList) {
+        freeCard.style.display = 'block';
+        const fcLogs = filtered.filter(h => h.type === 'free_cut').sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('freeCutListBody').innerHTML = fcLogs.length
+          ? fcLogs.map(h => {
+              const c = state.customers.find(x => x.id === h.customerId);
+              const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
+              return `
+                <div class="staff-agg-cast-item" onclick="openDetail('${c.id}')" style="cursor:pointer;">
+                  <div>
+                    <div style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px;">
+                      <span>${h.date.slice(5).replace('-', '/')}</span>
+                      <span>${c.name}</span>
+                      ${shimeiHtml}
+                    </div>
+                    <div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div>
+                  </div>
+                  <span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span>
+                </div>
+              `;
+            }).join('')
+          : '<div style="font-size:13px; color:var(--text-sub);">該当する無料カット利用はありません</div>';
+      } else {
+        freeCard.style.display = 'none';
+      }
+
+      // スタッフ別集計
+      const totalAll = filtered.length || 1;
+      const staffStats = state.staffList.map(staffName => {
+        const sLogs = filtered.filter(h => h.staffName === staffName);
+        const sSets = sLogs.filter(h => h.type === 'hairset').length;
+        const sCuts = sLogs.filter(h => h.type === 'free_cut').length;
+        let sShimei = 0, sFree = 0;
+        sLogs.forEach(h => {
+          const c = state.customers.find(x => x.id === h.customerId);
+          if (c && c.shimei === staffName) sShimei++;
+          else sFree++;
+        });
+        return { staffName, total: sLogs.length, sSets, sCuts, sShimei, sFree, logs: sLogs };
+      }).sort((a, b) => b.total - a.total);
+
+      document.getElementById('reportStaffList').innerHTML = staffStats.map(st => {
+        const pct = filtered.length ? Math.round((st.total / totalAll) * 100) : 0;
+        const col = state.staffColors[st.staffName] || 'blue';
+        const isOpen = expandedStaff === st.staffName;
+        let castDetailHtml = '';
+        if (isOpen) {
+          const cMap = new Map();
+          st.logs.forEach(h => {
+            const c = state.customers.find(x => x.id === h.customerId);
+            if (!cMap.has(c.id)) cMap.set(c.id, { c, logs: [] });
+            cMap.get(c.id).logs.push(h);
+          });
+          castDetailHtml = `<div class="staff-agg-casts">` + (
+            cMap.size
+              ? Array.from(cMap.values()).map(({ c, logs }) => {
+                  const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
+                  const hasCut = logs.some(l => l.type === 'free_cut');
+                  return `
+                    <div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')">
+                      <div>
+                        <div style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px;">
+                          <span>${c.name}${hasCut ? ' ✂️' : ''}</span>
+                          ${shimeiHtml}
+                        </div>
+                        <div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div>
+                      </div>
+                      <span style="font-size:12px; font-weight:700; color:var(--navy);">${logs.length}回</span>
+                    </div>
+                  `;
+                }).join('')
+              : '<div style="font-size:12px; color:var(--text-sub);">担当キャストなし</div>'
+          ) + `</div>`;
+        }
+        return `
+          <div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')">
+            <div class="staff-agg-top">
+              <span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span>
+              <div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div>
+            </div>
+            <div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div>
+            <div class="staff-agg-sub">
+              <span>セット ${st.sSets} / 無料カット ${st.sCuts}</span>
+              <span>指名 ${st.sShimei} / フリー ${st.sFree}</span>
+            </div>
+            ${castDetailHtml}
+          </div>
+        `;
+      }).join('');
 
       // 店舗別グルーピング
       const storeMap = new Map();
@@ -1697,7 +1893,7 @@
         });
 
         const castCards = Array.from(castMap.values()).map(({ c, logs }) => {
-          const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}">☆</span>` : '';
+          const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
           const freeCount = logs.filter(l => l.type === 'free_cut').length;
           const staffBadges = reportPeriod === 'day'
             ? logs.map(l => `<span class="staff-badge ${getStaffColorClass(l.staffName)}">${l.staffName}</span>`).join(' ')
@@ -1737,30 +1933,15 @@
 
       document.getElementById('reportCastList').innerHTML = storeGroupsHtml || '<div style="font-size:13px; color:var(--text-sub); padding:16px 0;">データがありません</div>';
 
-      const logsHtml = filtered
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .slice(0, 60)
-        .map(h => {
-          const c = state.customers.find(x => x.id === h.customerId);
-          const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}">☆</span>` : '';
-          return `
-            <div class="history-item">
-              <div>
-                <div style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px;">
-                  <span>${h.date.slice(5).replace('-', '/')}</span>
-                  <span>${c.name}</span>
-                  ${shimeiHtml}
-                </div>
-                <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">${getStoreName(c.storeId)}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span>
-                <span style="font-size:12px; font-weight:700;">${h.type === 'free_cut' ? '✂️ 無料カット' : 'ヘアセット'}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      document.getElementById('reportLogs').innerHTML = logsHtml || '<div style="font-size:13px; color:var(--text-sub);">ログがありません</div>';
+    }
+
+    function toggleStaffExpand(name) {
+      expandedStaff = (expandedStaff === name) ? null : name;
+      renderReport();
+    }
+    function toggleFreeCutList() {
+      showFreeCutList = !showFreeCutList;
+      renderReport();
     }
 
     /* 設定 */
