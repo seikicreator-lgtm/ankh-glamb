@@ -59,37 +59,39 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      overflow-y: auto;
       z-index: 9999;
-      padding: 24px;
+      padding: calc(env(safe-area-inset-top, 0px) + 32px) 24px calc(env(safe-area-inset-bottom, 0px) + 28px);
     }
     #lockScreen.hidden {
       display: none;
     }
     .lock-logo {
-      font-size: 36px;
+      font-size: 32px;
       font-weight: 600;
       color: var(--navy);
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.18;
       letter-spacing: 0.14em;
     }
     .lock-sub {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--gold);
-      margin-top: 10px;
+      margin-top: 8px;
       letter-spacing: 0.28em;
       font-weight: 500;
     }
     .lock-divider {
-      width: 240px;
+      width: 220px;
       height: 1px;
       background: linear-gradient(to right, transparent, var(--gold), transparent);
-      margin: 22px 0;
+      margin: 16px 0;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
     .lock-divider::after {
       content: '◆';
@@ -99,29 +101,29 @@
       padding: 0 8px;
     }
     .lock-prompt {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--text-sub);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-weight: 500;
     }
     .lock-demo-pill {
       background: var(--gold-light);
       border: 1px solid #E5D5B7;
       color: var(--navy);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 7px 20px;
+      padding: 6px 18px;
       border-radius: 999px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
     .pin-dots {
       display: flex;
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
     .pin-dot {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       border: 2px solid var(--gold);
       background: transparent;
@@ -132,19 +134,19 @@
     }
     .keypad {
       display: grid;
-      grid-template-columns: repeat(3, 76px);
-      gap: 16px 20px;
+      grid-template-columns: repeat(3, 68px);
+      gap: 12px 18px;
       align-items: center;
       justify-items: center;
     }
     .key-btn {
-      width: 76px;
-      height: 76px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       border: 1px solid #ECE9E2;
       background: #FFFFFF;
       color: var(--navy);
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 500;
       cursor: pointer;
       display: flex;
@@ -161,11 +163,11 @@
       border: none;
       box-shadow: none;
       color: var(--text-sub);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      width: 76px;
-      height: 76px;
+      width: 68px;
+      height: 68px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -174,7 +176,7 @@
       color: var(--danger);
       font-size: 13px;
       min-height: 20px;
-      margin-top: 14px;
+      margin-top: 12px;
       font-weight: 600;
     }
 
@@ -1032,6 +1034,10 @@
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:8px;">データ管理</div>
         <button class="btn btn-danger" onclick="resetSeedData()">初期テストデータにリセット</button>
       </div>
+
+      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">
+        Version <span id="appVersionText">V1.1</span>
+      </div>
     </section>
   </main>
 
@@ -1103,7 +1109,8 @@
   <div id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'ankh_glamb_app_v2';
+    const APP_VERSION = 'V1.1';
+    const STORAGE_KEY = 'ankh_glamb_app_v1_1';
     const STAFF_COLORS = ['blue', 'gold', 'rose', 'purple', 'orange', 'teal'];
 
     let state = null;
@@ -1139,8 +1146,8 @@
       const storeNames = ['CLUB NOIR', 'AURA TOKYO', 'LEGEND', 'ROMANCE', 'TOP DANDY', 'GOLD', 'VALHALLA', 'SIRIUS', 'CROWN'];
       const stores = storeNames.map((name, i) => ({ id: 'st_' + (i + 1), name }));
 
-      const staffList = ['野崎', '佐藤', '高橋', '鈴木'];
-      const staffColors = { '野崎': 'blue', '佐藤': 'gold', '高橋': 'teal', '鈴木': 'purple' };
+      const staffList = ['山下', '佐藤', '高橋', '鈴木'];
+      const staffColors = { '山下': 'blue', '佐藤': 'gold', '高橋': 'teal', '鈴木': 'purple' };
 
       const baseNames = [
         ['蓮', 'れん'], ['湊', 'みなと'], ['蒼', 'あおい'], ['楓', 'かえで'], ['星那', 'せな'],
