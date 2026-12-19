@@ -357,8 +357,9 @@
     }
     .store-pill {
       display: inline-block;
-      background: #F1F5F9;
-      color: #475569;
+      background: #CBD5E1;
+      color: #1E293B;
+      border: 1px solid #94A3B8;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
@@ -445,6 +446,7 @@
     .color-purple { background: #FAF5FF; color: #7E22CE; border-color: #D8B4FE; }
     .color-orange { background: #FFF7ED; color: #C2410C; border-color: #FDBA74; }
     .color-teal { background: #F0FDFA; color: #0F766E; border-color: #5EEAD4; }
+    .color-black { background: #F1F5F9; color: #0F172A; border-color: #64748B; }
 
     /* 詳細・スタンプカード */
     .card {
@@ -780,15 +782,15 @@
     .color-palette {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-top: 10px;
       align-items: center;
     }
     .color-swatch {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
-      min-height: 28px;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       border-radius: 50%;
@@ -807,6 +809,7 @@
     .sw-purple { background: #9333EA; }
     .sw-orange { background: #EA580C; }
     .sw-teal { background: #0D9488; }
+    .sw-black { background: #1E293B; }
 
     /* ボトムナビ */
     .bottom-nav {
@@ -938,6 +941,7 @@
     .bar-purple { background: #9333EA; }
     .bar-orange { background: #EA580C; }
     .bar-teal { background: #0D9488; }
+    .bar-black { background: #1E293B; }
     .staff-agg-sub {
       font-size: 12px;
       color: var(--text-sub);
@@ -978,6 +982,21 @@
       padding: 16px;
     }
 
+    .drag-handle {
+      color: var(--text-sub);
+      font-size: 20px;
+      padding: 4px 8px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .store-setting-item.dragging {
+      opacity: 0.65;
+      background: var(--gold-light);
+      border-radius: 8px;
+    }
     /* トースト */
     #toast {
       position: fixed;
@@ -1104,7 +1123,7 @@
     <section id="viewSettings" class="view">
       <div class="card">
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:4px;">担当スタッフ管理</div>
-        <div style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">スタッフ名は履歴・指名・集計に自動連動。6色から色分けできます。</div>
+        <div style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">スタッフ名は履歴・指名・集計に自動連動。7色から色分けできます。</div>
         <div id="staffSettingsList"></div>
         <div class="setting-row" style="margin-top:12px;">
           <input type="text" id="newStaffName" class="input" placeholder="新しいスタッフ名" />
@@ -1131,7 +1150,10 @@
 
       <div class="card">
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:8px;">データ管理</div>
-        <button class="btn btn-danger" onclick="resetSeedData()">初期テストデータにリセット</button>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-outline" onclick="openPinConfirm('reset')">初期テストデータにリセット</button>
+          <button class="btn btn-danger" onclick="openPinConfirm('wipe')">全顧客データを消去（0件にする）</button>
+        </div>
       </div>
 
       <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">
@@ -1218,12 +1240,40 @@
     </div>
   </div>
 
+  <!-- 確認モーダル（confirm()代替） -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <div class="modal-title" id="confirmModalTitle">確認</div>
+      <div id="confirmModalMessage" style="font-size:14px; color:var(--text-main); line-height:1.5;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('confirmModal')">キャンセル</button>
+        <button class="btn btn-danger" id="confirmModalOkBtn">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- パスコード確認モーダル（データリセット・全消去用） -->
+  <div class="modal-backdrop" id="pinConfirmModal">
+    <div class="modal">
+      <div class="modal-title" id="pinConfirmTitle">パスコード確認</div>
+      <div id="pinConfirmDesc" style="font-size:13px; color:var(--text-sub); margin-bottom:12px; line-height:1.5;"></div>
+      <div class="form-group">
+        <input type="password" id="pinConfirmInput" class="input" maxlength="4" inputmode="numeric" placeholder="4桁のパスコード" />
+        <div id="pinConfirmError" style="color:var(--danger); font-size:12px; margin-top:6px; min-height:16px; font-weight:600;"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('pinConfirmModal')">キャンセル</button>
+        <button class="btn btn-danger" onclick="executePinConfirm()">実行する</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
     const APP_VERSION = 'V1.9';
     const STORAGE_KEY = 'ankh_glamb_app_v1_9';
-    const STAFF_COLORS = ['blue', 'gold', 'rose', 'purple', 'orange', 'teal'];
+    const STAFF_COLORS = ['blue', 'gold', 'rose', 'purple', 'orange', 'teal', 'black'];
 
     let state = null;
     let currentView = 'customers';
@@ -1655,13 +1705,14 @@
     }
 
     function deleteCustomer() {
-      if (!confirm('この顧客と施術履歴を削除しますか？')) return;
-      state.customers = state.customers.filter(c => c.id !== editingCustomerId);
-      state.history = state.history.filter(h => h.customerId !== editingCustomerId);
-      saveState();
-      closeModal('customerModal');
-      showToast('削除しました');
-      switchView('customers', true);
+      openConfirm('顧客の削除', 'この顧客と施術履歴を削除しますか？', () => {
+        state.customers = state.customers.filter(c => c.id !== editingCustomerId);
+        state.history = state.history.filter(h => h.customerId !== editingCustomerId);
+        saveState();
+        closeModal('customerModal');
+        showToast('削除しました');
+        switchView('customers', true);
+      });
     }
 
     /* 施術記録・取消 */
@@ -1722,25 +1773,28 @@
     function undoHistory(hid) {
       const idx = state.history.findIndex(h => h.id === hid);
       if (idx === -1) return;
-      if (!confirm('この記録を取り消しますか？')) return;
-      const h = state.history[idx];
-      const c = state.customers.find(x => x.id === h.customerId);
-      if (c) {
-        if (h.type === 'hairset') {
-          if (h.achievedFreeCut) {
-            c.freeCutStock = Math.max(0, c.freeCutStock - 1);
-            c.stamps = 19;
+      openConfirm('記録の取消', 'この記録を取り消しますか？', () => {
+        const curIdx = state.history.findIndex(h => h.id === hid);
+        if (curIdx === -1) return;
+        const h = state.history[curIdx];
+        const c = state.customers.find(x => x.id === h.customerId);
+        if (c) {
+          if (h.type === 'hairset') {
+            if (h.achievedFreeCut) {
+              c.freeCutStock = Math.max(0, c.freeCutStock - 1);
+              c.stamps = 19;
+            } else {
+              c.stamps = Math.max(0, c.stamps - 1);
+            }
           } else {
-            c.stamps = Math.max(0, c.stamps - 1);
+            c.freeCutStock += 1;
           }
-        } else {
-          c.freeCutStock += 1;
         }
-      }
-      state.history.splice(idx, 1);
-      saveState();
-      showToast('取り消しました');
-      renderDetail();
+        state.history.splice(curIdx, 1);
+        saveState();
+        showToast('取り消しました');
+        renderDetail();
+      });
     }
 
     /* 集計 */
@@ -1909,7 +1963,10 @@
       });
 
       let storeGroupsHtml = '';
-      storeMap.forEach((items, storeId) => {
+      const orderedStoreIds = state.stores.map(s => s.id).filter(id => storeMap.has(id));
+      storeMap.forEach((_, id) => { if (!orderedStoreIds.includes(id)) orderedStoreIds.push(id); });
+      orderedStoreIds.forEach(storeId => {
+        const items = storeMap.get(storeId);
         const sSets = items.filter(x => x.h.type === 'hairset').length;
         const sCuts = items.filter(x => x.h.type === 'free_cut').length;
 
@@ -1989,13 +2046,15 @@
       `).join('');
 
       document.getElementById('storeSettingsList').innerHTML = state.stores.map((st, i) => `
-        <div class="setting-item">
+        <div class="setting-item store-setting-item" data-index="${i}">
           <div class="setting-row">
+            <span class="drag-handle" aria-label="ドラッグして並び替え">≡</span>
             <input type="text" class="input" value="${st.name}" onchange="renameStore(${i}, this.value)" />
             <button class="btn btn-danger btn-sm" onclick="removeStore(${i})">削除</button>
           </div>
         </div>
       `).join('');
+      initStoreDrag();
     }
 
     function setStaffColor(name, col) {
@@ -2038,11 +2097,13 @@
     function removeStaff(index) {
       if (state.staffList.length <= 1) return showToast('最低1名のスタッフが必要です');
       const name = state.staffList[index];
-      if (!confirm(`${name} を削除しますか？`)) return;
-      state.staffList.splice(index, 1);
-      delete state.staffColors[name];
-      saveState();
-      renderSettings();
+      openConfirm('スタッフの削除', `${name} を削除しますか？`, () => {
+        state.staffList.splice(index, 1);
+        delete state.staffColors[name];
+        saveState();
+        renderSettings();
+        showToast('スタッフを削除しました');
+      });
     }
 
     function renameStore(index, newName) {
@@ -2067,11 +2128,13 @@
 
     function removeStore(index) {
       if (state.stores.length <= 1) return showToast('最低1つの契約店が必要です');
-      if (!confirm('この契約店を削除しますか？')) return;
-      state.stores.splice(index, 1);
-      saveState();
-      renderStoreDropdowns();
-      renderSettings();
+      openConfirm('契約店の削除', 'この契約店を削除しますか？', () => {
+        state.stores.splice(index, 1);
+        saveState();
+        renderStoreDropdowns();
+        renderSettings();
+        showToast('契約店を削除しました');
+      });
     }
 
     function changePasscode() {
@@ -2083,13 +2146,95 @@
       showToast('パスコードを変更しました');
     }
 
-    function resetSeedData() {
-      if (!confirm('初期テストデータにリセットしますか？')) return;
-      state = createSeedData();
-      saveState();
-      renderStoreDropdowns();
-      renderSettings();
-      showToast('初期データにリセットしました');
+    let confirmCallback = null;
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.add('show');
+    }
+    document.getElementById('confirmModalOkBtn').onclick = () => {
+      closeModal('confirmModal');
+      if (confirmCallback) {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    };
+
+    let pinConfirmAction = null;
+    function openPinConfirm(action) {
+      pinConfirmAction = action;
+      document.getElementById('pinConfirmTitle').textContent = action === 'wipe' ? '全顧客データ消去の確認' : 'データリセットの確認';
+      document.getElementById('pinConfirmDesc').textContent = action === 'wipe'
+        ? '全顧客データと施術履歴を0件に消去します（スタッフ・契約店・パスコード設定は残ります）。実行するにはパスコードを入力してください。'
+        : '初期テストデータにリセットします。実行するにはパスコードを入力してください。';
+      document.getElementById('pinConfirmInput').value = '';
+      document.getElementById('pinConfirmError').textContent = '';
+      document.getElementById('pinConfirmModal').classList.add('show');
+    }
+    function executePinConfirm() {
+      const code = document.getElementById('pinConfirmInput').value.trim();
+      if (code !== state.passcode) {
+        document.getElementById('pinConfirmError').textContent = 'パスコードが違います';
+        return;
+      }
+      closeModal('pinConfirmModal');
+      if (pinConfirmAction === 'wipe') {
+        state.customers = [];
+        state.history = [];
+        saveState();
+        renderStoreDropdowns();
+        renderSettings();
+        showToast('全顧客データを消去しました');
+      } else {
+        state = createSeedData();
+        saveState();
+        renderStoreDropdowns();
+        renderSettings();
+        showToast('初期データにリセットしました');
+      }
+    }
+
+    function initStoreDrag() {
+      const container = document.getElementById('storeSettingsList');
+      if (!container) return;
+      let dragItem = null;
+      container.querySelectorAll('.drag-handle').forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          dragItem = handle.closest('.store-setting-item');
+          dragItem.classList.add('dragging');
+          const onMove = ev => {
+            ev.preventDefault();
+            const el = document.elementFromPoint(ev.clientX, ev.clientY);
+            const target = el ? el.closest('.store-setting-item') : null;
+            if (target && target !== dragItem && target.parentNode === container) {
+              const rect = target.getBoundingClientRect();
+              const after = (ev.clientY - rect.top) > (rect.height / 2);
+              container.insertBefore(dragItem, after ? target.nextSibling : target);
+            }
+          };
+          const onUp = () => {
+            document.removeEventListener('pointermove', onMove);
+            document.removeEventListener('pointerup', onUp);
+            document.removeEventListener('pointercancel', onUp);
+            if (dragItem) {
+              dragItem.classList.remove('dragging');
+              const newOrder = Array.from(container.querySelectorAll('.store-setting-item'))
+                .map(el => state.stores[Number(el.dataset.index)]);
+              state.stores = newOrder;
+              saveState();
+              renderStoreDropdowns();
+              renderSettings();
+              showToast('契約店の順番を更新しました');
+            }
+          };
+          document.addEventListener('pointermove', onMove, { passive: false });
+          document.addEventListener('pointerup', onUp);
+          document.addEventListener('pointercancel', onUp);
+        });
+      });
     }
 
     function closeModal(id) {
