@@ -1133,7 +1133,7 @@
       </div>
 
       <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">
-        Version <span id="appVersionText">V1.7</span>
+        Version <span id="appVersionText">V1.8</span>
       </div>
     </section>
   </main>
@@ -1206,8 +1206,8 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = 'V1.7';
-    const STORAGE_KEY = 'ankh_glamb_app_v1_7';
+    const APP_VERSION = 'V1.8';
+    const STORAGE_KEY = 'ankh_glamb_app_v1_8';
     const STAFF_COLORS = ['blue', 'gold', 'rose', 'purple', 'orange', 'teal'];
 
     let state = null;
@@ -1842,15 +1842,23 @@
                   const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
                   const hasCut = logs.some(l => l.type === 'free_cut');
                   return `
-                    <div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')">
-                      <div>
-                        <div style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px;">
-                          <span>${c.name}${hasCut ? ' ✂️' : ''}</span>
-                          ${shimeiHtml}
+                    <div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')" style="flex-direction:column; align-items:stretch; gap:6px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div>
+                          <div style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px;">
+                            <span>${c.name}${hasCut ? ' ✂️' : ''}</span>
+                            ${shimeiHtml}
+                          </div>
+                          <div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div>
                         </div>
-                        <div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div>
                       </div>
-                      <span style="font-size:12px; font-weight:700; color:var(--navy);">${logs.length}回</span>
+                      ${reportPeriod !== 'day'
+                        ? `<div class="date-chips">` + logs
+                            .slice()
+                            .sort((a, b) => b.date.localeCompare(a.date))
+                            .map(l => `<span class="date-chip ${getStaffColorClass(st.staffName)}">${l.date.slice(5).replace('-', '/')}${l.type === 'free_cut' ? ' ✂️' : ''}</span>`)
+                            .join('') + `</div>`
+                        : ''}
                     </div>
                   `;
                 }).join('')
