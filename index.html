@@ -111,31 +111,51 @@
     .stamp-fraction span { font-size: 13px; color: var(--text-sub); font-weight: 600; }
     .free-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #9A3412; background: #FFFBF5; border: 1px solid #F59E0B; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 
-    /* まとめて来店 担当スタッフプルダウン（集計と同じ淡いピル＋右矢印1つ） */
+    /* まとめて来店 担当スタッフプルダウン（iOSでも崩れないラッパー方式） */
+    .bulk-cast-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+    .bulk-cast-wrap.color-blue { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
+    .bulk-cast-wrap.color-gold { background: #FEFCE8; color: #A16207; border-color: #FDE047; }
+    .bulk-cast-wrap.color-rose { background: #FFF1F2; color: #BE123C; border-color: #FDA4AF; }
+    .bulk-cast-wrap.color-purple { background: #FAF5FF; color: #7E22CE; border-color: #D8B4FE; }
+    .bulk-cast-wrap.color-orange { background: #FFF7ED; color: #C2410C; border-color: #FDBA74; }
+    .bulk-cast-wrap.color-teal { background: #F0FDFA; color: #0F766E; border-color: #5EEAD4; }
+    .bulk-cast-wrap.color-black { background: #F1F5F9; color: #0F172A; border-color: #64748B; }
     .bulk-cast-select {
       appearance: none;
       -webkit-appearance: none;
+      background: transparent;
+      border: none;
       border-radius: 999px;
-      border-width: 1px;
-      border-style: solid;
-      padding: 4px 28px 4px 12px;
+      padding: 4px 26px 4px 12px;
       font-size: 12px;
       font-weight: 700;
       line-height: 1.3;
+      color: inherit;
       cursor: pointer;
       outline: none;
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      background-size: 12px 12px;
       font-family: inherit;
     }
-    .bulk-cast-select.color-blue { background-color: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231D4ED8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
-    .bulk-cast-select.color-gold { background-color: #FEFCE8; color: #A16207; border-color: #FDE047; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A16207' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
-    .bulk-cast-select.color-rose { background-color: #FFF1F2; color: #BE123C; border-color: #FDA4AF; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23BE123C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
-    .bulk-cast-select.color-purple { background-color: #FAF5FF; color: #7E22CE; border-color: #D8B4FE; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237E22CE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
-    .bulk-cast-select.color-orange { background-color: #FFF7ED; color: #C2410C; border-color: #FDBA74; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C2410C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
-    .bulk-cast-select.color-teal { background-color: #F0FDFA; color: #0F766E; border-color: #5EEAD4; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
-    .bulk-cast-select.color-black { background-color: #F1F5F9; color: #0F172A; border-color: #64748B; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E"); }
+    .bulk-cast-chevron {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
     /* まとめて来店 決定ボタンのみ */
     #bulkActionBar {
@@ -777,7 +797,8 @@
     }
     function setBulkCustomerStaff(cid, staffName, selectEl) {
       bulkStaffByCustomer[cid] = staffName;
-      if (selectEl) selectEl.className = 'bulk-cast-select ' + getStaffColorClass(staffName);
+      const wrap = selectEl ? selectEl.closest('.bulk-cast-wrap') : null;
+      if (wrap) wrap.className = 'bulk-cast-wrap ' + getStaffColorClass(staffName);
     }
     function submitBulkVisits() {
       if (!bulkSelectedIds.size) return;
@@ -828,7 +849,7 @@
         const curStaff = bulkStaffByCustomer[c.id] || c.shimei || state.lastStaffName || state.staffList[0];
         const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
         const staffSelectHtml = isSel
-          ? `<select class="bulk-cast-select ${getStaffColorClass(curStaff)}" data-cid="${c.id}" onclick="event.stopPropagation();" onmousedown="event.stopPropagation();" ontouchstart="event.stopPropagation();" onchange="event.stopPropagation(); setBulkCustomerStaff('${c.id}', this.value, this);">${state.staffList.map(s => `<option value="${s}" ${s === curStaff ? 'selected' : ''}>${s}</option>`).join('')}</select>`
+          ? `<span class="bulk-cast-wrap ${getStaffColorClass(curStaff)}" onclick="event.stopPropagation();" onmousedown="event.stopPropagation();" ontouchstart="event.stopPropagation();"><select class="bulk-cast-select" data-cid="${c.id}" onclick="event.stopPropagation();" onchange="event.stopPropagation(); setBulkCustomerStaff('${c.id}', this.value, this);">${state.staffList.map(s => `<option value="${s}" ${s === curStaff ? 'selected' : ''}>${s}</option>`).join('')}</select><svg class="bulk-cast-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></span>`
           : '';
         return `
           <div class="customer-card ${hasFree ? 'has-free-cut' : ''} ${isSel ? 'bulk-selected' : ''}" onclick="onCustomerCardClick('${c.id}')">
