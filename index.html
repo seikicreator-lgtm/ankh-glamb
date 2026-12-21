@@ -336,6 +336,12 @@
     .pay-toggle-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .pay-toggle-btn { height: 36px; border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .pay-toggle-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .pay-toggle-btn.active[data-pay="receivable"],
+    .pay-toggle-btn.active[data-npay="receivable"] { background: #C27D55; border-color: #C27D55; color: #fff; }
+    .pay-toggle-btn.active[data-pay="cash"],
+    .pay-toggle-btn.active[data-npay="cash"] { background: #0F766E; border-color: #0F766E; color: #fff; }
+    .pay-toggle-btn.active[data-pay="card"],
+    .pay-toggle-btn.active[data-npay="card"] { background: #776E82; border-color: #776E82; color: #fff; }
     .nom-row { display: flex; align-items: center; gap: 8px; }
     .nom-input { width: 92px; flex-shrink: 0; }
     .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
@@ -1136,7 +1142,7 @@
             if (!c) return '';
             return `<div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')"><div><div style="font-size:13px; font-weight:700;">${h.date.slice(5).replace('-', '/')} ${c.name}</div><div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div></div><span style="font-size:12px; font-weight:600; color:var(--text-sub);">${h.type === 'free_cut' ? '無料カット' : (h.menuName || 'ヘアセット')}</span></div>`;
           }).join('') || '<div style="font-size:12px; color:var(--text-sub);">記録なし</div>'}</div>` : '';
-          return `<div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')"><div class="staff-agg-top"><span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span><div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div></div><div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div><div class="staff-agg-sub"><span>セット ${st.sSets} / 無料カット ${st.sCuts}</span><span>指名 ${st.sShimei} / フリー ${st.sFree}</span></div>${castsHtml}</div>`;
+          return `<div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')"><div class="staff-agg-top"><span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span><div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div></div><div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div><div class="staff-agg-sub"><span>セット ${st.sSets}</span><span>指名 ${st.sShimei} / フリー ${st.sFree}</span></div>${castsHtml}</div>`;
         }).join('');
 
         const storeMap = new Map();
@@ -1156,7 +1162,7 @@
             const staffBadges = reportPeriod === 'day' ? logs.map(l => `<span class="staff-badge ${getStaffColorClass(l.staffName)}">${l.staffName}</span>`).join(' ') : '';
             return `<div class="cast-row-card" onclick="openDetail('${c.id}')"><div class="cast-row-left"><div class="cast-row-main"><span class="cast-row-name">${c.name}</span>${staffBadges}</div></div><span class="cast-row-chevron">›</span></div>`;
           }).join('');
-          storeGroupsHtml += `<div class="store-group"><div class="store-group-header"><span class="store-group-name">${getStoreName(storeId)}</span><span class="store-group-stats">セット ${sSets} / カット ${sCuts}</span></div><div class="gold-bar"></div>${castCards}</div>`;
+          storeGroupsHtml += `<div class="store-group"><div class="store-group-header"><span class="store-group-name">${getStoreName(storeId)}</span><span class="store-group-stats">セット ${sSets}</span></div><div class="gold-bar"></div>${castCards}</div>`;
         });
         document.getElementById('reportCastList').innerHTML = storeGroupsHtml
           ? `<div class="card"><div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px;">店舗別・来店キャスト一覧</div>${storeGroupsHtml}</div>`
