@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANKH GLAMB アプリ かんたん操作ガイド</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ivory: #FAF8F4;
+      --surface: #FFFFFF;
+      --navy: #0B1221;
+      --gold: #A68959;
+      --gold-dark: #8C7146;
+      --gold-light: #F6F0E4;
+      --text-main: #0B1221;
+      --text-sub: #5A6778;
+      --border: #E5E2DC;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 4px 16px rgba(11, 18, 33, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-ivory);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .serif { font-family: 'Cinzel', serif; letter-spacing: 0.12em; }
+
+    /* ヘッダー */
+    .hero {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 36px 20px 30px;
+      text-align: center;
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-brand {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .hero-sub {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.25em;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .hero-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 18px 0 14px;
+      letter-spacing: 0.04em;
+    }
+    .pin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(166, 137, 89, 0.18);
+      border: 1px solid var(--gold);
+      color: #F6EBD4;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .pin-badge code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      color: #FFFFFF;
+      letter-spacing: 0.12em;
+    }
+
+    /* コンテナ */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* カード */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+    .card-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      background: var(--gold-light);
+      border: 1px solid #E5D5B7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lead {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+    }
+
+    /* リスト・強調 */
+    ul.clean-list, ol.clean-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 8px;
+    }
+    ul.clean-list li:last-child, ol.clean-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ui-pill {
+      display: inline-block;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 6px;
+      margin: 0 2px;
+      white-space: nowrap;
+    }
+    .ui-pill.gold {
+      background: var(--gold-light);
+      border-color: #E2C999;
+      color: var(--gold-dark);
+    }
+
+    /* サブボックス */
+    .sub-box {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .sub-box-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-a, .badge-b {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .badge-a { background: var(--navy); }
+    .badge-b { background: var(--gold-dark); }
+
+    .note {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin: 8px 0 0;
+      padding-left: 10px;
+      border-left: 3px solid var(--gold);
+    }
+
+    /* 注意カード */
+    .card.caution {
+      border-color: var(--danger-border);
+      background: #FFFCFC;
+    }
+    .card.caution .step-num {
+      background: var(--danger);
+    }
+    .danger-box {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: #991B1B;
+    }
+    .danger-box strong { color: var(--danger); }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 16px; }
+      .card-header { flex-wrap: wrap; }
+      .card-tag { margin-left: 42px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-brand serif">ANKH GLAMB</div>
+    <div class="hero-sub">HAIR &amp; MAKE</div>
+    <h1 class="hero-title">かんたん操作ガイド（テスト用）</h1>
+    <div class="pin-badge">デモ用パスコード：<code>1234</code></div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. 初期設定 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-num">1</div>
+        <h2 class="card-title">まずはじめに：初期設定</h2>
+        <span class="card-tag">画面下「設定」</span>
+      </div>
+      <p class="lead">最初にここだけ整えておくと、あとの入力がラクになります。</p>
+      <div class="sub-box">
+        <div class="sub-box-title">担当スタッフ管理</div>
+        <ul class="clean-list">
+          <li>名前の追加・変更・削除ができます。</li>
+          <li>丸い色ボタン（<span class="ui-pill">＋</span> で自由な色も作成可）で、スタッフごとの色分けができます。</li>
+        </ul>
+      </div>
+      <div class="sub-box">
+        <div class="sub-box-title">契約店管理</div>
+        <ul class="clean-list">
+          <li>左の <span class="ui-pill">≡</span> をドラッグすると、お店の並び順を変えられます。</li>
+          <li>各お店の <span class="ui-pill gold">詳細 ▾</span> を開くと、標準の「セット料金・支払い区分（売掛/現金）・指名料」を設定できます。来店記録の時に自動で入るので便利です。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. 顧客の新規登録 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-num">2</div>
+        <h2 class="card-title">顧客の新規登録</h2>
+        <span class="card-tag">右上「＋ 新規登録」</span>
+      </div>
+      <ol class="clean-list">
+        <li><strong>氏名（必須）</strong>・<strong>ふりがな</strong>（検索用）・<strong>契約店（必須）</strong>・<strong>指名スタッフ</strong> を入力して <span class="ui-pill gold">保存</span> を押します。</li>
+        <li>名前や担当スタッフを変えたい時は、顧客のスタンプカード画面の右上 <span class="ui-pill">編集</span> から変更・削除できます。</li>
+      </ol>
+    </section>
+
+    <!-- 3. 来店処理 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-num">3</div>
+        <h2 class="card-title">来店処理（2パターン）</h2>
+        <span class="card-tag">顧客一覧から</span>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-box-title"><span class="badge-a">パターンA</span> 1人ずつ記録（ふだんの接客・メニュー変更）</div>
+        <ol class="clean-list">
+          <li>顧客一覧から名前をタップし、<span class="ui-pill gold">ご来店</span> を押します。</li>
+          <li>日付・担当スタッフ・メニュー・料金・支払方法・指名料を確認して <span class="ui-pill gold">記録する</span> を押します。</li>
+          <li>無料カットを使う時は、スタンプカード下の <span class="ui-pill">✂️ 無料カットを使用する</span> を押します。</li>
+          <li>間違えて記録した時は、下の「施術履歴」から <span class="ui-pill">取消</span> を押せば、スタンプも元に戻ります。</li>
+        </ol>
+        <p class="note"><strong>「セット」のみ</strong> スタンプが＋1されます（メイク・美容メニュー・その他は対象外）。20個貯まると自動で「無料カット権利」が1回分付きます。</p>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-box-title"><span class="badge-b">パターンB</span> まとめて来店（忙しい時間帯に一気に処理）</div>
+        <ol class="clean-list">
+          <li>顧客一覧の <span class="ui-pill">まとめて来店</span> を押します。</li>
+          <li>来店したキャストをタップしてチェックを入れます（右上のプルダウンで担当スタッフも個別変更できます）。</li>
+          <li>画面下に出る <span class="ui-pill gold">決定</span> を押すと、全員まとめて「セット」で登録されます。</li>
+        </ol>
+        <p class="note">同日にすでに「セット」が入っている人は、二重登録を防ぐため自動でスキップされます。</p>
+      </div>
+    </section>
+
+    <!-- 4. 集計の見方 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-num">4</div>
+        <h2 class="card-title">集計の見方</h2>
+        <span class="card-tag">画面下「集計」</span>
+      </div>
+      <ul class="clean-list">
+        <li>上のタブで <strong>来店／売掛／現金／クレカ等／総売上</strong> を切り替えられます。</li>
+        <li><strong>日別／週別／月別</strong> の切り替えができ、真ん中の日付をタップするとカレンダーから直接日付を選べます。</li>
+        <li>「スタッフ別集計」のカードをタップすると、その人が担当したキャスト一覧が開きます。</li>
+      </ul>
+    </section>
+
+    <!-- 5. テスト中のお願い・注意点 -->
+    <section class="card caution">
+      <div class="card-header">
+        <div class="step-num">!</div>
+        <h2 class="card-title">テスト中のお願い・注意点</h2>
+      </div>
+      <ul class="clean-list">
+        <li><strong>テスト中は消えてもOK</strong>：今はテスト用なので、間違えて操作しても問題ありません。</li>
+        <li><strong>教えてほしいこと</strong>：
+          <ul>
+            <li>「ここが押しにくい」「文字が見づらい」</li>
+            <li>「この流れだと営業中に迷う・手間がかかる」</li>
+            <li>「こういう表示・ボタンがあったら助かる」</li>
+          </ul>
+          など、<strong>違和感を感じたところ</strong>をそのまま教えてください。
+        </li>
+      </ul>
+    </section>
+
+    <footer>ANKH GLAMB — Staff Test Guide</footer>
+  </main>
+
+</body>
+</html>
