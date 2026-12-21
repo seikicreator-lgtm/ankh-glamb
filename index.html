@@ -478,7 +478,7 @@
         </div>
         <div>
           <label class="form-label">担当スタッフ</label>
-          <select id="mRecStaff" class="select" style="padding:10px 30px 10px 10px;"></select>
+          <select id="mRecStaff" class="select" style="padding:10px 30px 10px 10px;" onchange="updateRecNomFeeByStaff()"></select>
         </div>
       </div>
       <div id="recSalesFields">
@@ -590,10 +590,23 @@
     let staffSectionOpen = false;
     let storeSectionOpen = false;
 
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = (str || '').split('-').map(Number);
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d);
+    }
+
     function todayStr(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
-      return d.toISOString().slice(0, 10);
+      return formatLocalDate(d);
     }
 
     function normalizeKana(str) {
@@ -885,6 +898,89 @@
             </div>
           </div>`;
       }).join('');
+      initStoreDragSort();
+    }
+
+    function initStoreDragSort() {
+      const list = document.getElementById('storeSettingsList');
+      if (!list) return;
+      let draggingEl = null;
+      let startIndex = -1;
+
+      list.querySelectorAll('.drag-handle').forEach(handle => {
+        const startDrag = (clientY) => {
+          const item = handle.closest('.store-setting-item');
+          if (!item) return;
+          draggingEl = item;
+          startIndex = Number(item.dataset.index);
+          item.classList.add('dragging');
+        };
+
+        const moveDrag = (clientY) => {
+          if (!draggingEl) return;
+          const items = Array.from(list.querySelectorAll('.store-setting-item')).filter(el => el !== draggingEl);
+          let insertBeforeEl = null;
+          for (const el of items) {
+            const rect = el.getBoundingClientRect();
+            if (clientY < rect.top + rect.height / 2) {
+              insertBeforeEl = el;
+              break;
+            }
+          }
+          if (insertBeforeEl) {
+            list.insertBefore(draggingEl, insertBeforeEl);
+          } else {
+            list.appendChild(draggingEl);
+          }
+        };
+
+        const endDrag = () => {
+          if (!draggingEl) return;
+          const items = Array.from(list.querySelectorAll('.store-setting-item'));
+          const newIndex = items.indexOf(draggingEl);
+          draggingEl.classList.remove('dragging');
+          draggingEl = null;
+          if (startIndex !== -1 && newIndex !== -1 && startIndex !== newIndex) {
+            const [moved] = state.stores.splice(startIndex, 1);
+            state.stores.splice(newIndex, 0, moved);
+            saveState();
+            renderStoreDropdowns();
+            renderSettings();
+            showToast('契約店の並び順を更新しました');
+          } else {
+            renderSettings();
+          }
+          startIndex = -1;
+        };
+
+        handle.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          e.preventDefault();
+          startDrag(e.touches[0].clientY);
+        }, { passive: false });
+
+        handle.addEventListener('touchmove', (e) => {
+          if (!draggingEl || e.touches.length !== 1) return;
+          e.preventDefault();
+          moveDrag(e.touches[0].clientY);
+        }, { passive: false });
+
+        handle.addEventListener('touchend', () => endDrag());
+        handle.addEventListener('touchcancel', () => endDrag());
+
+        handle.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          startDrag(e.clientY);
+          const onMouseMove = (ev) => moveDrag(ev.clientY);
+          const onMouseUp = () => {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            endDrag();
+          };
+          document.addEventListener('mousemove', onMouseMove);
+          document.addEventListener('mouseup', onMouseUp);
+        });
+      });
     }
 
     function openDetail(id) { selectedCustomerId = id; switchView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }
@@ -954,6 +1050,15 @@
 
     function setRecPay(p) { recPay = p; document.querySelectorAll('#mRecPayGroup .pay-toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === p)); }
     function setRecNomPay(p) { recNomPay = p; document.querySelectorAll('#mRecNomPayGroup .pay-toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.npay === p)); }
+    function updateRecNomFeeByStaff() {
+      const c = state.customers.find(x => x.id === selectedCustomerId);
+      if (!c) return;
+      const st = getStore(c.storeId);
+      const staffName = document.getElementById('mRecStaff').value;
+      const isShimei = Boolean(c.shimei && c.shimei === staffName);
+      document.getElementById('mRecNomFee').value = (isShimei && st) ? st.defaultNomFee : 0;
+    }
+
     function onRecMenuChange() {
       const val = document.getElementById('mRecMenu').value;
       const wrap = document.getElementById('customMenuWrap');
@@ -982,7 +1087,7 @@
       document.getElementById('mRecCustomMenu').value = '';
       document.getElementById('mRecPrice').value = st ? st.defaultPrice : 2000;
       setRecPay(st ? st.defaultPay : 'receivable');
-      document.getElementById('mRecNomFee').value = st ? st.defaultNomFee : 0;
+      updateRecNomFeeByStaff();
       setRecNomPay(st ? st.defaultNomPay : 'receivable');
       document.getElementById('recordModal').classList.add('show');
     }
@@ -1076,18 +1181,18 @@
       renderReport();
     }
     function shiftReportDate(dir) {
-      const d = new Date(reportDateStr || todayStr(0));
+      const d = parseLocalDate(reportDateStr || todayStr(0));
       if (reportPeriod === 'day') d.setDate(d.getDate() + dir);
       else if (reportPeriod === 'week') d.setDate(d.getDate() + dir * 7);
       else d.setMonth(d.getMonth() + dir);
-      reportDateStr = d.toISOString().slice(0, 10);
+      reportDateStr = formatLocalDate(d);
       renderReport();
     }
     function formatPeriodLabel(baseStr) {
       const [y, m, d] = baseStr.split('-').map(Number);
       if (reportPeriod === 'day') return `${y}年${m}月${d}日`;
       if (reportPeriod === 'week') {
-        const end = new Date(baseStr); const start = new Date(baseStr); start.setDate(start.getDate() - 6);
+        const end = parseLocalDate(baseStr); const start = parseLocalDate(baseStr); start.setDate(start.getDate() - 6);
         return `${start.getMonth()+1}/${start.getDate()}〜${end.getMonth()+1}/${end.getDate()}`;
       }
       return `${y}年${m}月`;
@@ -1128,7 +1233,7 @@
         if (!c) return false;
         if (sf && c.storeId !== sf) return false;
         if (reportPeriod === 'day') return h.date === reportDateStr;
-        if (reportPeriod === 'week') { const diff = (new Date(reportDateStr) - new Date(h.date)) / 86400000; return diff >= 0 && diff < 7; }
+        if (reportPeriod === 'week') { const diff = (parseLocalDate(reportDateStr) - parseLocalDate(h.date)) / 86400000; return diff >= 0 && diff < 7; }
         return h.date.slice(0, 7) === reportDateStr.slice(0, 7);
       });
 
