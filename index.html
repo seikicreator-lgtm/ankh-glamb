@@ -228,9 +228,24 @@
     .report-cat-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
     .report-cat-tab { border: 1px solid var(--border); background: var(--surface); color: var(--text-sub); border-radius: 10px; padding: 8px 2px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
     .report-cat-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .sales-hero { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; text-align: center; margin-bottom: 14px; }
-    .sales-hero-label { font-size: 12px; color: var(--text-sub); font-weight: 600; margin-bottom: 4px; }
-    .sales-hero-num { font-size: 28px; font-weight: 700; color: var(--navy); }
+    .sales-hero { background: var(--navy); color: #fff; border-radius: var(--radius-lg); padding: 20px 16px; text-align: center; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .sales-hero.cat-receivable { background: #0B1221; }
+    .sales-hero.cat-cash { background: #0F766E; }
+    .sales-hero.cat-card { background: #6D28D9; }
+    .sales-hero.cat-total { background: #8C7146; }
+    .sales-hero-label { font-size: 13px; color: rgba(255,255,255,0.9); font-weight: 700; margin-bottom: 8px; }
+    .sales-hero-num { font-size: 32px; font-weight: 700; color: #fff; letter-spacing: 0.02em; margin-bottom: 14px; }
+    .sales-hero-divider { height: 1px; background: rgba(255,255,255,0.22); margin-bottom: 12px; }
+    .sales-hero-sub { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.95); display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .store-sales-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .store-sales-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .store-sales-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .store-sales-total { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .store-sales-sub { font-size: 12px; color: var(--text-sub); font-weight: 600; margin-bottom: 8px; }
+    .sales-cast-box { background: var(--bg-ivory); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+    .sales-cast-box:last-child { margin-bottom: 0; }
+    .sales-cast-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .sales-detail-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-sub); font-weight: 500; padding: 2px 0; }
 
     .period-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .period-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--navy); cursor: pointer; white-space: nowrap; }
@@ -386,11 +401,6 @@
     </section>
 
     <section id="viewReport" class="view">
-      <div class="segment">
-        <button class="seg-btn active" id="segDay" onclick="setReportPeriod('day')">日別</button>
-        <button class="seg-btn" id="segWeek" onclick="setReportPeriod('week')">週別</button>
-        <button class="seg-btn" id="segMonth" onclick="setReportPeriod('month')">月別</button>
-      </div>
       <div class="report-cat-tabs">
         <button class="report-cat-tab active" data-cat="visits" onclick="setReportCategory('visits')">来店</button>
         <button class="report-cat-tab" data-cat="receivable" onclick="setReportCategory('receivable')">売掛</button>
@@ -398,26 +408,28 @@
         <button class="report-cat-tab" data-cat="card" onclick="setReportCategory('card')">クレカ等</button>
         <button class="report-cat-tab" data-cat="total" onclick="setReportCategory('total')">総売上</button>
       </div>
+      <div class="segment">
+        <button class="seg-btn active" id="segDay" onclick="setReportPeriod('day')">日別</button>
+        <button class="seg-btn" id="segWeek" onclick="setReportPeriod('week')">週別</button>
+        <button class="seg-btn" id="segMonth" onclick="setReportPeriod('month')">月別</button>
+      </div>
       <div class="period-nav">
         <button class="period-btn" onclick="shiftReportDate(-1)">＜ 前へ</button>
         <div class="period-label" id="reportPeriodLabel"></div>
         <button class="period-btn" onclick="shiftReportDate(1)">次へ ＞</button>
       </div>
+      <select id="reportStoreFilter" class="select" style="margin-bottom:14px;" onchange="renderReport()"></select>
       <div id="reportHeroArea"></div>
       <div class="summary-grid" id="reportSummary"></div>
       <div class="card" id="freeCutListCard" style="display:none; margin-bottom:14px;">
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">無料カット利用者一覧</div>
         <div id="freeCutListBody"></div>
       </div>
-      <div class="card">
+      <div class="card" id="reportStaffCard">
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">スタッフ別集計</div>
         <div id="reportStaffList"></div>
       </div>
-      <div class="card">
-        <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">店舗別・来店キャスト一覧</div>
-        <select id="reportStoreFilter" class="select" style="margin-bottom:4px;" onchange="renderReport()"></select>
-        <div id="reportCastList"></div>
-      </div>
+      <div id="reportCastList"></div>
     </section>
 
     <section id="viewSettings" class="view">
@@ -1023,7 +1035,8 @@
     }
     function renderReport() {
       if (!reportDateStr) reportDateStr = todayStr(0);
-      document.getElementById('reportPeriodLabel').textContent = formatPeriodLabel(reportDateStr);
+      const periodLabel = formatPeriodLabel(reportDateStr);
+      document.getElementById('reportPeriodLabel').textContent = periodLabel;
       const sf = document.getElementById('reportStoreFilter').value;
       const filtered = state.history.filter(h => {
         const c = state.customers.find(x => x.id === h.customerId);
@@ -1034,81 +1047,168 @@
         return h.date.slice(0, 7) === reportDateStr.slice(0, 7);
       });
 
-      const hairsets = filtered.filter(h => h.type === 'hairset').length;
-      const freeCuts = filtered.filter(h => h.type === 'free_cut').length;
-      const uniquePeople = new Set(filtered.map(h => h.customerId)).size;
+      const isVisits = reportCategory === 'visits';
+      document.getElementById('reportSummary').style.display = isVisits ? 'grid' : 'none';
+      document.getElementById('reportStaffCard').style.display = isVisits ? 'block' : 'none';
+      if (!isVisits) document.getElementById('freeCutListCard').style.display = 'none';
 
-      let recTotal = 0, cashTotal = 0, cardTotal = 0;
+      if (isVisits) {
+        document.getElementById('reportHeroArea').innerHTML = '';
+        const hairsets = filtered.filter(h => h.type === 'hairset').length;
+        const freeCuts = filtered.filter(h => h.type === 'free_cut').length;
+        const uniquePeople = new Set(filtered.map(h => h.customerId)).size;
+        document.getElementById('reportSummary').innerHTML = `
+          <div class="summary-card"><div class="summary-label">ヘアセット回数</div><div class="summary-num">${hairsets}</div></div>
+          <div class="summary-card clickable" onclick="toggleFreeCutList()"><div class="summary-label">無料カット利用 ${showFreeCutList ? '▴' : '▾'}</div><div class="summary-num gold">${freeCuts}</div></div>
+          <div class="summary-card"><div class="summary-label">来店人数</div><div class="summary-num">${uniquePeople}</div></div>
+        `;
+
+        const freeCard = document.getElementById('freeCutListCard');
+        if (showFreeCutList) {
+          freeCard.style.display = 'block';
+          const fcLogs = filtered.filter(h => h.type === 'free_cut').sort((a, b) => b.date.localeCompare(a.date));
+          document.getElementById('freeCutListBody').innerHTML = fcLogs.length
+            ? fcLogs.map(h => {
+                const c = state.customers.find(x => x.id === h.customerId);
+                return `<div class="staff-agg-cast-item" onclick="openDetail('${c.id}')" style="cursor:pointer;"><div><div style="font-size:13px; font-weight:700;">${h.date.slice(5).replace('-', '/')} ${c.name}</div><div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div></div><span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span></div>`;
+              }).join('')
+            : '<div style="font-size:13px; color:var(--text-sub);">該当する無料カット利用はありません</div>';
+        } else { freeCard.style.display = 'none'; }
+
+        const totalAll = filtered.length || 1;
+        const staffStats = state.staffList.map(staffName => {
+          const sLogs = filtered.filter(h => h.staffName === staffName);
+          const sSets = sLogs.filter(h => h.type === 'hairset').length;
+          const sCuts = sLogs.filter(h => h.type === 'free_cut').length;
+          let sShimei = 0, sFree = 0;
+          sLogs.forEach(h => { const c = state.customers.find(x => x.id === h.customerId); if (c && c.shimei === staffName) sShimei++; else sFree++; });
+          return { staffName, total: sLogs.length, sSets, sCuts, sShimei, sFree, logs: sLogs };
+        }).sort((a, b) => b.total - a.total);
+
+        document.getElementById('reportStaffList').innerHTML = staffStats.map(st => {
+          const pct = filtered.length ? Math.round((st.total / totalAll) * 100) : 0;
+          const col = state.staffColors[st.staffName] || 'blue';
+          const isOpen = expandedStaff === st.staffName;
+          const castsHtml = isOpen ? `<div class="staff-agg-casts">${st.logs.map(h => {
+            const c = state.customers.find(x => x.id === h.customerId);
+            if (!c) return '';
+            return `<div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')"><div><div style="font-size:13px; font-weight:700;">${h.date.slice(5).replace('-', '/')} ${c.name}</div><div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div></div><span style="font-size:12px; font-weight:600; color:var(--text-sub);">${h.type === 'free_cut' ? '無料カット' : (h.menuName || 'ヘアセット')}</span></div>`;
+          }).join('') || '<div style="font-size:12px; color:var(--text-sub);">記録なし</div>'}</div>` : '';
+          return `<div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')"><div class="staff-agg-top"><span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span><div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div></div><div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div><div class="staff-agg-sub"><span>セット ${st.sSets} / 無料カット ${st.sCuts}</span><span>指名 ${st.sShimei} / フリー ${st.sFree}</span></div>${castsHtml}</div>`;
+        }).join('');
+
+        const storeMap = new Map();
+        filtered.forEach(h => {
+          const c = state.customers.find(x => x.id === h.customerId);
+          if (!storeMap.has(c.storeId)) storeMap.set(c.storeId, []);
+          storeMap.get(c.storeId).push({ h, c });
+        });
+        let storeGroupsHtml = '';
+        state.stores.map(s => s.id).filter(id => storeMap.has(id)).forEach(storeId => {
+          const items = storeMap.get(storeId);
+          const sSets = items.filter(x => x.h.type === 'hairset').length;
+          const sCuts = items.filter(x => x.h.type === 'free_cut').length;
+          const castMap = new Map();
+          items.forEach(({ h, c }) => { if (!castMap.has(c.id)) castMap.set(c.id, { c, logs: [] }); castMap.get(c.id).logs.push(h); });
+          const castCards = Array.from(castMap.values()).map(({ c, logs }) => {
+            const staffBadges = reportPeriod === 'day' ? logs.map(l => `<span class="staff-badge ${getStaffColorClass(l.staffName)}">${l.staffName}</span>`).join(' ') : '';
+            return `<div class="cast-row-card" onclick="openDetail('${c.id}')"><div class="cast-row-left"><div class="cast-row-main"><span class="cast-row-name">${c.name}</span>${staffBadges}</div></div><span class="cast-row-chevron">›</span></div>`;
+          }).join('');
+          storeGroupsHtml += `<div class="store-group"><div class="store-group-header"><span class="store-group-name">${getStoreName(storeId)}</span><span class="store-group-stats">セット ${sSets} / カット ${sCuts}</span></div><div class="gold-bar"></div>${castCards}</div>`;
+        });
+        document.getElementById('reportCastList').innerHTML = storeGroupsHtml
+          ? `<div class="card"><div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px;">店舗別・来店キャスト一覧</div>${storeGroupsHtml}</div>`
+          : '<div class="card" style="font-size:13px; color:var(--text-sub); text-align:center;">データがありません</div>';
+        return;
+      }
+
+      // 売上系タブ（売掛・現金・クレカ等・総売上）
+      const matchPay = (method) => reportCategory === 'total' || method === reportCategory;
+      let totalHairset = 0;
+      let totalBeauty = 0;
+      const storeSalesMap = new Map();
+
       filtered.forEach(h => {
-        const p = Number(h.price) || 0; const nf = Number(h.nomFee) || 0;
-        if (h.payMethod === 'receivable') recTotal += p; else if (h.payMethod === 'cash') cashTotal += p; else if (h.payMethod === 'card') cardTotal += p;
-        if (h.nomPayMethod === 'receivable') recTotal += nf; else if (h.nomPayMethod === 'cash') cashTotal += nf; else if (h.nomPayMethod === 'card') cardTotal += nf;
-      });
-      const grandTotal = recTotal + cashTotal + cardTotal;
-      const heroMap = {
-        receivable: { label: '売掛合計', val: recTotal },
-        cash: { label: '現金合計', val: cashTotal },
-        card: { label: 'クレカ等合計', val: cardTotal },
-        total: { label: '総売上合計', val: grandTotal }
-      };
-      document.getElementById('reportHeroArea').innerHTML = reportCategory === 'visits' ? '' :
-        `<div class="sales-hero"><div class="sales-hero-label">${heroMap[reportCategory].label}</div><div class="sales-hero-num">¥${heroMap[reportCategory].val.toLocaleString()}</div></div>`;
+        if (h.type === 'free_cut') return;
+        const c = state.customers.find(x => x.id === h.customerId);
+        if (!c) return;
+        const p = Number(h.price) || 0;
+        const nf = Number(h.nomFee) || 0;
+        const isHairsetMenu = !h.menuName || h.menuName === 'ヘアセット' || h.menuName === 'ヘアメイク';
+        const lines = [];
+        let rowHair = 0, rowBeauty = 0;
 
-      document.getElementById('reportSummary').innerHTML = `
-        <div class="summary-card"><div class="summary-label">ヘアセット回数</div><div class="summary-num">${hairsets}</div></div>
-        <div class="summary-card clickable" onclick="toggleFreeCutList()"><div class="summary-label">無料カット利用 ${showFreeCutList ? '▴' : '▾'}</div><div class="summary-num gold">${freeCuts}</div></div>
-        <div class="summary-card"><div class="summary-label">来店人数</div><div class="summary-num">${uniquePeople}</div></div>
+        if (p > 0 && matchPay(h.payMethod)) {
+          if (isHairsetMenu) rowHair += p; else rowBeauty += p;
+          lines.push({ date: h.date, label: `${h.date.slice(5).replace('-', '/')} ${h.menuName || 'ヘアセット'}（${h.staffName}）`, amount: p });
+        }
+        if (nf > 0 && matchPay(h.nomPayMethod)) {
+          rowHair += nf;
+          lines.push({ date: h.date, label: `${h.date.slice(5).replace('-', '/')} 指名料（${h.staffName}）`, amount: nf });
+        }
+        if (!lines.length) return;
+
+        totalHairset += rowHair;
+        totalBeauty += rowBeauty;
+
+        if (!storeSalesMap.has(c.storeId)) storeSalesMap.set(c.storeId, { hair: 0, beauty: 0, casts: new Map() });
+        const stObj = storeSalesMap.get(c.storeId);
+        stObj.hair += rowHair;
+        stObj.beauty += rowBeauty;
+        if (!stObj.casts.has(c.id)) stObj.casts.set(c.id, { c, total: 0, lines: [] });
+        const cObj = stObj.casts.get(c.id);
+        cObj.total += (rowHair + rowBeauty);
+        cObj.lines.push(...lines);
+      });
+
+      const grandTotal = totalHairset + totalBeauty;
+      const heroTitleMap = {
+        receivable: `売掛 請求合計額（${periodLabel}）`,
+        cash: `現金 売上合計額（${periodLabel}）`,
+        card: `クレカ等 売上合計額（${periodLabel}）`,
+        total: `総売上 合計額（${periodLabel}）`
+      };
+      document.getElementById('reportHeroArea').innerHTML = `
+        <div class="sales-hero cat-${reportCategory}">
+          <div class="sales-hero-label">${heroTitleMap[reportCategory]}</div>
+          <div class="sales-hero-num">¥${grandTotal.toLocaleString()}</div>
+          <div class="sales-hero-divider"></div>
+          <div class="sales-hero-sub">
+            <span>ヘアセット（指名込）：¥${totalHairset.toLocaleString()}</span>
+            <span>美容メニュー：¥${totalBeauty.toLocaleString()}</span>
+          </div>
+        </div>
       `;
 
-      const freeCard = document.getElementById('freeCutListCard');
-      if (showFreeCutList) {
-        freeCard.style.display = 'block';
-        const fcLogs = filtered.filter(h => h.type === 'free_cut').sort((a, b) => b.date.localeCompare(a.date));
-        document.getElementById('freeCutListBody').innerHTML = fcLogs.length
-          ? fcLogs.map(h => {
-              const c = state.customers.find(x => x.id === h.customerId);
-              return `<div class="staff-agg-cast-item" onclick="openDetail('${c.id}')" style="cursor:pointer;"><div><div style="font-size:13px; font-weight:700;">${h.date.slice(5).replace('-', '/')} ${c.name}</div><div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div></div><span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span></div>`;
-            }).join('')
-          : '<div style="font-size:13px; color:var(--text-sub);">該当する無料カット利用はありません</div>';
-      } else { freeCard.style.display = 'none'; }
+      let salesCardsHtml = '';
+      state.stores.map(s => s.id).filter(id => storeSalesMap.has(id)).forEach(storeId => {
+        const stObj = storeSalesMap.get(storeId);
+        const stTotal = stObj.hair + stObj.beauty;
+        const castBoxes = Array.from(stObj.casts.values())
+          .sort((a, b) => b.total - a.total)
+          .map(({ c, total, lines }) => {
+            const detailRows = lines.sort((a, b) => b.date.localeCompare(a.date)).map(l =>
+              `<div class="sales-detail-row"><span>${l.label}</span><span>¥${l.amount.toLocaleString()}</span></div>`
+            ).join('');
+            return `
+              <div class="sales-cast-box" onclick="openDetail('${c.id}')">
+                <div class="sales-cast-top"><span>${c.name}</span><span>¥${total.toLocaleString()} ›</span></div>
+                ${detailRows}
+              </div>`;
+          }).join('');
 
-      const totalAll = filtered.length || 1;
-      const staffStats = state.staffList.map(staffName => {
-        const sLogs = filtered.filter(h => h.staffName === staffName);
-        const sSets = sLogs.filter(h => h.type === 'hairset').length;
-        const sCuts = sLogs.filter(h => h.type === 'free_cut').length;
-        let sShimei = 0, sFree = 0;
-        sLogs.forEach(h => { const c = state.customers.find(x => x.id === h.customerId); if (c && c.shimei === staffName) sShimei++; else sFree++; });
-        return { staffName, total: sLogs.length, sSets, sCuts, sShimei, sFree, logs: sLogs };
-      }).sort((a, b) => b.total - a.total);
-
-      document.getElementById('reportStaffList').innerHTML = staffStats.map(st => {
-        const pct = filtered.length ? Math.round((st.total / totalAll) * 100) : 0;
-        const col = state.staffColors[st.staffName] || 'blue';
-        const isOpen = expandedStaff === st.staffName;
-        return `<div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')"><div class="staff-agg-top"><span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span><div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div></div><div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div><div class="staff-agg-sub"><span>セット ${st.sSets} / 無料カット ${st.sCuts}</span><span>指名 ${st.sShimei} / フリー ${st.sFree}</span></div></div>`;
-      }).join('');
-
-      const storeMap = new Map();
-      filtered.forEach(h => {
-        const c = state.customers.find(x => x.id === h.customerId);
-        if (!storeMap.has(c.storeId)) storeMap.set(c.storeId, []);
-        storeMap.get(c.storeId).push({ h, c });
+        salesCardsHtml += `
+          <div class="store-sales-card">
+            <div class="store-sales-header">
+              <span class="store-sales-name">${getStoreName(storeId)}</span>
+              <span class="store-sales-total">合計 ¥${stTotal.toLocaleString()}</span>
+            </div>
+            <div class="store-sales-sub">ヘアセット（指名込）：¥${stObj.hair.toLocaleString()}　美容メニュー：¥${stObj.beauty.toLocaleString()}</div>
+            <div class="gold-bar"></div>
+            ${castBoxes}
+          </div>`;
       });
-      let storeGroupsHtml = '';
-      state.stores.map(s => s.id).filter(id => storeMap.has(id)).forEach(storeId => {
-        const items = storeMap.get(storeId);
-        const sSets = items.filter(x => x.h.type === 'hairset').length;
-        const sCuts = items.filter(x => x.h.type === 'free_cut').length;
-        const castMap = new Map();
-        items.forEach(({ h, c }) => { if (!castMap.has(c.id)) castMap.set(c.id, { c, logs: [] }); castMap.get(c.id).logs.push(h); });
-        const castCards = Array.from(castMap.values()).map(({ c, logs }) => {
-          const staffBadges = reportPeriod === 'day' ? logs.map(l => `<span class="staff-badge ${getStaffColorClass(l.staffName)}">${l.staffName}</span>`).join(' ') : '';
-          return `<div class="cast-row-card" onclick="openDetail('${c.id}')"><div class="cast-row-left"><div class="cast-row-main"><span class="cast-row-name">${c.name}</span>${staffBadges}</div></div><span class="cast-row-chevron">›</span></div>`;
-        }).join('');
-        storeGroupsHtml += `<div class="store-group"><div class="store-group-header"><span class="store-group-name">${getStoreName(storeId)}</span><span class="store-group-stats">セット ${sSets} / カット ${sCuts}</span></div><div class="gold-bar"></div>${castCards}</div>`;
-      });
-      document.getElementById('reportCastList').innerHTML = storeGroupsHtml || '<div style="font-size:13px; color:var(--text-sub); padding:16px 0;">データがありません</div>';
+      document.getElementById('reportCastList').innerHTML = salesCardsHtml || '<div class="card" style="font-size:13px; color:var(--text-sub); text-align:center;">該当する売上データがありません</div>';
     }
     function toggleStaffExpand(name) { expandedStaff = (expandedStaff === name) ? null : name; renderReport(); }
     function toggleFreeCutList() { showFreeCutList = !showFreeCutList; renderReport(); }
