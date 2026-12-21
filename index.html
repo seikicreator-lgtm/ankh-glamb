@@ -290,8 +290,15 @@
     .setting-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
     .setting-item:last-child { border-bottom: none; }
     .setting-row { display: flex; align-items: center; gap: 8px; }
-    .store-rule-toggle { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--text-sub); cursor: pointer; flex-shrink: 0; }
-    .store-rule-panel { margin-top: 10px; padding: 10px; background: var(--bg-ivory); border: 1px solid var(--border); border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .store-rule-toggle { background: var(--gold-light); border: 1px solid #E5D5B7; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; flex-shrink: 0; white-space: nowrap; }
+    .store-rule-toggle.open { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .store-summary-line { font-size: 13px; color: var(--text-sub); font-weight: 500; margin: 8px 0 0 36px; line-height: 1.5; }
+    .store-rule-panel { margin-top: 12px; padding: 14px; background: var(--bg-ivory); border: 1px solid var(--border); border-radius: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+    .store-pay-seg { display: grid; grid-template-columns: 1fr 1fr; background: #E9ECEF; padding: 3px; border-radius: 10px; gap: 2px; }
+    .store-pay-btn { border: none; background: transparent; color: var(--text-sub); font-size: 13px; font-weight: 700; padding: 9px 6px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .store-pay-btn.active-receivable { background: var(--navy); color: #fff; }
+    .store-pay-btn.active-cash { background: #0F766E; color: #fff; }
+    .store-delete-btn { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; border-radius: 12px; padding: 10px 8px; font-size: 13px; font-weight: 700; line-height: 1.3; cursor: pointer; width: 100%; }
     .color-palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     .color-swatch { width: 20px; height: 20px; min-width: 20px; min-height: 20px; aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
     .color-swatch.selected { border-color: var(--navy); box-shadow: 0 0 0 2px #fff inset; transform: scale(1.1); }
@@ -443,7 +450,8 @@
         </div>
       </div>
       <div class="card">
-        <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">契約店管理</div>
+        <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px;">契約店管理</div>
+        <div style="font-size:12px; color:var(--text-sub); margin-bottom:12px; line-height:1.5;">「詳細」を押すと、お店ごとの標準料金・売掛/現金・指名料の初期設定が開きます。</div>
         <div id="storeSettingsList"></div>
         <div class="setting-row" style="margin-top:12px;">
           <input type="text" id="newStoreName" class="input" placeholder="新しい契約店名" />
@@ -653,6 +661,7 @@
         defaultPrice: 2000,
         defaultPay: 'receivable',
         defaultNomFee: 500,
+        defaultBeautyPay: 'receivable',
         defaultNomPay: 'receivable'
       }));
       const staffList = ['山下', '佐藤', '高橋', '鈴木'];
@@ -718,6 +727,7 @@
         if (st.defaultPrice === undefined) st.defaultPrice = 2000;
         if (!st.defaultPay) st.defaultPay = 'receivable';
         if (st.defaultNomFee === undefined) st.defaultNomFee = 500;
+        if (!st.defaultBeautyPay) st.defaultBeautyPay = 'receivable';
         if (!st.defaultNomPay) st.defaultNomPay = 'receivable';
       });
       saveState();
@@ -1225,22 +1235,55 @@
           <div class="color-palette">${STAFF_COLORS.map(col => `<button class="color-swatch sw-${col} ${state.staffColors[name] === col ? 'selected' : ''}" onclick="setStaffColor('${name}', '${col}')" aria-label="${col}"></button>`).join('')}</div>
         </div>`).join('');
 
+      const payLabelShort = (p) => p === 'cash' ? '現金' : (p === 'card' ? 'クレカ等' : '売掛');
       document.getElementById('storeSettingsList').innerHTML = state.stores.map((st, i) => {
         const isOpen = expandedStoreRuleId === st.id;
+        const setPay = st.defaultPay === 'cash' ? 'cash' : 'receivable';
+        const beautyPay = st.defaultBeautyPay === 'cash' ? 'cash' : 'receivable';
+        const nomPay = st.defaultNomPay === 'cash' ? 'cash' : 'receivable';
+        const summary = `セット ¥${Number(st.defaultPrice || 0).toLocaleString()}（${payLabelShort(st.defaultPay)}） / 美容（${payLabelShort(beautyPay)}） / 指名 ¥${Number(st.defaultNomFee || 0).toLocaleString()}（${payLabelShort(st.defaultNomPay)}）`;
         return `
         <div class="setting-item store-setting-item" data-index="${i}">
           <div class="setting-row">
             <span class="drag-handle">≡</span>
             <input type="text" class="input" value="${st.name}" onchange="renameStore(${i}, this.value)" />
-            <button class="store-rule-toggle" onclick="toggleStoreRule('${st.id}')">${isOpen ? '▴' : '▾'}</button>
-            <button class="btn btn-danger btn-sm" onclick="removeStore(${i})">削除</button>
+            <button type="button" class="store-rule-toggle ${isOpen ? 'open' : ''}" onclick="toggleStoreRule('${st.id}')">${isOpen ? '閉じる ▴' : '詳細 ▾'}</button>
           </div>
+          <div class="store-summary-line">${summary}</div>
           ${isOpen ? `
             <div class="store-rule-panel">
-              <div><label class="form-label">基本料金</label><input type="number" class="input" style="padding:8px;" value="${st.defaultPrice}" onchange="updateStoreRule(${i}, 'defaultPrice', this.value)" /></div>
-              <div><label class="form-label">基本支払</label><select class="select" style="padding:8px;" onchange="updateStoreRule(${i}, 'defaultPay', this.value)"><option value="receivable" ${st.defaultPay==='receivable'?'selected':''}>売掛</option><option value="cash" ${st.defaultPay==='cash'?'selected':''}>現金</option><option value="card" ${st.defaultPay==='card'?'selected':''}>クレカ等</option></select></div>
-              <div><label class="form-label">指名料</label><input type="number" class="input" style="padding:8px;" value="${st.defaultNomFee}" onchange="updateStoreRule(${i}, 'defaultNomFee', this.value)" /></div>
-              <div><label class="form-label">指名支払</label><select class="select" style="padding:8px;" onchange="updateStoreRule(${i}, 'defaultNomPay', this.value)"><option value="receivable" ${st.defaultNomPay==='receivable'?'selected':''}>売掛</option><option value="cash" ${st.defaultNomPay==='cash'?'selected':''}>現金</option><option value="card" ${st.defaultNomPay==='card'?'selected':''}>クレカ等</option></select></div>
+              <div>
+                <label class="form-label">ヘアセット料金（円）</label>
+                <input type="number" class="input" style="padding:10px;" value="${st.defaultPrice}" onchange="updateStoreRule(${i}, 'defaultPrice', this.value)" />
+              </div>
+              <div>
+                <label class="form-label">ヘアセット支払い</label>
+                <div class="store-pay-seg">
+                  <button type="button" class="store-pay-btn ${setPay === 'receivable' ? 'active-receivable' : ''}" onclick="updateStoreRule(${i}, 'defaultPay', 'receivable'); renderSettings();">売掛</button>
+                  <button type="button" class="store-pay-btn ${setPay === 'cash' ? 'active-cash' : ''}" onclick="updateStoreRule(${i}, 'defaultPay', 'cash'); renderSettings();">現金</button>
+                </div>
+              </div>
+              <div>
+                <label class="form-label">美容メニュー支払い</label>
+                <div class="store-pay-seg">
+                  <button type="button" class="store-pay-btn ${beautyPay === 'receivable' ? 'active-receivable' : ''}" onclick="updateStoreRule(${i}, 'defaultBeautyPay', 'receivable'); renderSettings();">売掛</button>
+                  <button type="button" class="store-pay-btn ${beautyPay === 'cash' ? 'active-cash' : ''}" onclick="updateStoreRule(${i}, 'defaultBeautyPay', 'cash'); renderSettings();">現金</button>
+                </div>
+              </div>
+              <div>
+                <label class="form-label">指名料デフォルト（円）</label>
+                <input type="number" class="input" style="padding:10px;" value="${st.defaultNomFee}" onchange="updateStoreRule(${i}, 'defaultNomFee', this.value)" />
+              </div>
+              <div>
+                <label class="form-label">指名料の支払い</label>
+                <div class="store-pay-seg">
+                  <button type="button" class="store-pay-btn ${nomPay === 'receivable' ? 'active-receivable' : ''}" onclick="updateStoreRule(${i}, 'defaultNomPay', 'receivable'); renderSettings();">売掛</button>
+                  <button type="button" class="store-pay-btn ${nomPay === 'cash' ? 'active-cash' : ''}" onclick="updateStoreRule(${i}, 'defaultNomPay', 'cash'); renderSettings();">現金</button>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="store-delete-btn" onclick="removeStore(${i})">この契約店を削除</button>
+              </div>
             </div>` : ''}
         </div>`;
       }).join('');
@@ -1272,7 +1315,7 @@
     function addStore() {
       const name = document.getElementById('newStoreName').value.trim();
       if (!name) return showToast('契約店名を入力してください');
-      state.stores.push({ id: 'st_' + Date.now(), name, defaultPrice: 2000, defaultPay: 'receivable', defaultNomFee: 500, defaultNomPay: 'receivable' });
+      state.stores.push({ id: 'st_' + Date.now(), name, defaultPrice: 2000, defaultPay: 'receivable', defaultBeautyPay: 'receivable', defaultNomFee: 500, defaultNomPay: 'receivable' });
       document.getElementById('newStoreName').value = ''; saveState(); renderStoreDropdowns(); renderSettings(); showToast('契約店を追加しました');
     }
     function removeStore(index) {
