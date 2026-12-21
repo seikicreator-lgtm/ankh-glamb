@@ -258,9 +258,9 @@
     .color-swatch.selected { border-color: var(--navy); box-shadow: 0 0 0 2px #fff inset; transform: scale(1.1); }
     .sw-blue { background: #2563EB; } .sw-gold { background: #CA8A04; } .sw-rose { background: #E11D48; }
     .sw-purple { background: #9333EA; } .sw-orange { background: #EA580C; } .sw-teal { background: #0D9488; } .sw-black { background: #1E293B; }
-    .color-picker-wrap { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed #94A3B8; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; overflow: hidden; }
+    .color-picker-wrap { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed #94A3B8; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; overflow: hidden; }
     .color-picker-wrap.selected { border: 2px solid var(--navy); box-shadow: 0 0 0 2px #fff inset; transform: scale(1.1); }
-    .color-picker-plus { font-size: 13px; font-weight: 700; color: var(--text-sub); line-height: 1; pointer-events: none; }
+    .color-picker-plus { font-size: 16px; font-weight: 700; color: var(--text-sub); line-height: 1; pointer-events: none; }
     .color-picker-input { position: absolute; inset: -4px; width: 32px; height: 32px; opacity: 0; cursor: pointer; border: none; padding: 0; background: none; }
     .color-preview-box { background: var(--bg-ivory); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
     .color-slider-group { margin-bottom: 12px; }
@@ -451,7 +451,7 @@
           <button class="btn btn-danger" onclick="openPinConfirm('wipe')">全顧客データを消去（0件にする）</button>
         </div>
       </div>
-      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.7</span></div>
+      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.8</span></div>
     </section>
   </main>
 
@@ -1594,6 +1594,112 @@
         </div>`;
       }).join('');
       initStoreDragSort();
+    }
+
+
+    // カスタムカラー調整モーダル
+    let editingColorStaffName = null;
+
+    function hexToHsl(hex) {
+      const { r: r255, g: g255, b: b255 } = hexToRgb(hex);
+      const r = r255 / 255, g = g255 / 255, b = b255 / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return {
+        h: Math.round(h * 360),
+        s: Math.round(s * 100),
+        l: Math.round(l * 100)
+      };
+    }
+
+    function hslToHex(h, s, l) {
+      s /= 100;
+      l /= 100;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+
+    const PRESET_COLOR_HEX = {
+      blue: '#2563EB',
+      gold: '#CA8A04',
+      rose: '#E11D48',
+      purple: '#9333EA',
+      orange: '#EA580C',
+      teal: '#0D9488',
+      black: '#1E293B'
+    };
+
+    function openColorModal(staffName) {
+      editingColorStaffName = staffName;
+      const cur = state.staffColors[staffName] || 'blue';
+      const baseHex = isHexColor(cur) ? cur : (PRESET_COLOR_HEX[cur] || '#2563EB');
+      const { h, s, l } = hexToHsl(baseHex);
+      const safeS = Math.max(20, Math.min(100, s));
+      const safeL = Math.max(22, Math.min(62, l));
+
+      document.getElementById('colorModalTitle').textContent = `${staffName} のカラー調整`;
+      document.getElementById('cpHue').value = h;
+      document.getElementById('cpSat').value = safeS;
+      document.getElementById('cpLit').value = safeL;
+      document.getElementById('cpBadgePreview').textContent = staffName;
+      updateColorModalPreview();
+      document.getElementById('colorModal').classList.add('show');
+    }
+
+    function updateColorModalPreview() {
+      const h = Number(document.getElementById('cpHue').value);
+      const s = Number(document.getElementById('cpSat').value);
+      const l = Number(document.getElementById('cpLit').value);
+
+      document.getElementById('cpHueVal').textContent = `${h}°`;
+      document.getElementById('cpSatVal').textContent = `${s}%`;
+      document.getElementById('cpLitVal').textContent = `${l}%`;
+
+      document.getElementById('cpSat').style.background =
+        `linear-gradient(to right, hsl(${h}, 20%, ${l}%), hsl(${h}, 100%, ${l}%))`;
+      document.getElementById('cpLit').style.background =
+        `linear-gradient(to right, hsl(${h}, ${s}%, 22%), hsl(${h}, ${s}%, 42%), hsl(${h}, ${s}%, 62%))`;
+
+      const hex = hslToHex(h, s, l);
+      const { r, g, b } = hexToRgb(hex);
+      const textCol = darkenHex(hex, 0.72);
+      const borderCol = darkenHex(hex, 0.88);
+      const styleStr = `background:rgba(${r},${g},${b},0.12); color:${textCol}; border-color:${borderCol};`;
+
+      document.getElementById('cpShimeiPreview').setAttribute('style', styleStr);
+      document.getElementById('cpBadgePreview').setAttribute('style', styleStr);
+    }
+
+    function confirmColorModal() {
+      if (!editingColorStaffName) return;
+      const h = Number(document.getElementById('cpHue').value);
+      const s = Number(document.getElementById('cpSat').value);
+      const l = Number(document.getElementById('cpLit').value);
+      const hex = hslToHex(h, s, l);
+      state.staffColors[editingColorStaffName] = hex;
+      saveState();
+      closeModal('colorModal');
+      renderSettings();
+      if (currentView === 'customers') renderCustomers();
+      else if (currentView === 'detail') renderDetail();
+      else if (currentView === 'report') renderReport();
+      showToast('カスタムカラーを設定しました');
+      editingColorStaffName = null;
     }
 
     function setStaffColor(name, col) { state.staffColors[name] = col; saveState(); renderSettings(); showToast('カラーを更新しました'); }
