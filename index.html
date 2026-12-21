@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ANKH GLAMB | ヘアメイク スタンプ＆顧客管理</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -422,11 +425,15 @@
       <div class="card">
         <div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:8px;">データ管理</div>
         <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-primary" onclick="exportBackupJson()">バックアップを保存（JSON書き出し）</button>
+          <button class="btn btn-outline" onclick="triggerImportBackup()">バックアップから復元（JSON読み込み）</button>
+          <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportBackup(event)" />
+          <button class="btn btn-outline" onclick="reloadLatestVersion()">最新版を再読み込み（データ保持）</button>
           <button class="btn btn-outline" onclick="openPinConfirm('reset')">初期テストデータにリセット</button>
           <button class="btn btn-danger" onclick="openPinConfirm('wipe')">全顧客データを消去（0件にする）</button>
         </div>
       </div>
-      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.2</span></div>
+      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.3</span></div>
     </section>
   </main>
 
@@ -1538,10 +1545,16 @@
     let pinConfirmAction = null;
     function openPinConfirm(action) {
       pinConfirmAction = action;
-      document.getElementById('pinConfirmTitle').textContent = action === 'wipe' ? '全顧客データ消去の確認' : 'データリセットの確認';
-      document.getElementById('pinConfirmDesc').textContent = action === 'wipe'
-        ? '全顧客データと施術履歴を0件に消去します。実行するにはパスコードを入力してください。'
-        : '初期テストデータにリセットします。実行するにはパスコードを入力してください。';
+      if (action === 'restore') {
+        const count = pendingBackupData && Array.isArray(pendingBackupData.customers) ? pendingBackupData.customers.length : 0;
+        document.getElementById('pinConfirmTitle').textContent = 'バックアップ復元の確認';
+        document.getElementById('pinConfirmDesc').textContent = `現在のデータを上書きしてバックアップ（顧客 ${count}件）から復元します。実行するにはパスコードを入力してください。`;
+      } else {
+        document.getElementById('pinConfirmTitle').textContent = action === 'wipe' ? '全顧客データ消去の確認' : 'データリセットの確認';
+        document.getElementById('pinConfirmDesc').textContent = action === 'wipe'
+          ? '全顧客データと施術履歴を0件に消去します。実行するにはパスコードを入力してください。'
+          : '初期テストデータにリセットします。実行するにはパスコードを入力してください。';
+      }
       document.getElementById('pinConfirmInput').value = ''; document.getElementById('pinConfirmError').textContent = '';
       document.getElementById('pinConfirmModal').classList.add('show');
     }
@@ -1549,8 +1562,79 @@
       const code = document.getElementById('pinConfirmInput').value.trim();
       if (code !== state.passcode) { document.getElementById('pinConfirmError').textContent = 'パスコードが違います'; return; }
       closeModal('pinConfirmModal');
-      if (pinConfirmAction === 'wipe') { state.customers = []; state.history = []; saveState(); renderStoreDropdowns(); renderSettings(); showToast('全顧客データを消去しました'); }
+      if (pinConfirmAction === 'restore') {
+        if (pendingBackupData) {
+          state = pendingBackupData;
+          pendingBackupData = null;
+          if (!state.staffColors) state.staffColors = {};
+          state.staffList.forEach((s, i) => {
+            if (!STAFF_COLORS.includes(state.staffColors[s])) state.staffColors[s] = STAFF_COLORS[i % STAFF_COLORS.length];
+          });
+          state.stores.forEach(st => {
+            if (st.defaultPrice === undefined) st.defaultPrice = 2000;
+            if (!st.defaultPay) st.defaultPay = 'receivable';
+            if (st.defaultNomFee === undefined) st.defaultNomFee = 500;
+            if (!st.defaultBeautyPay) st.defaultBeautyPay = 'receivable';
+            if (!st.defaultNomPay) st.defaultNomPay = 'receivable';
+          });
+          saveState();
+          renderStoreDropdowns();
+          renderSettings();
+          showToast('バックアップから復元しました');
+        }
+      } else if (pinConfirmAction === 'wipe') { state.customers = []; state.history = []; saveState(); renderStoreDropdowns(); renderSettings(); showToast('全顧客データを消去しました'); }
       else { state = createSeedData(); saveState(); renderStoreDropdowns(); renderSettings(); showToast('初期データにリセットしました'); }
+    }
+
+    function exportBackupJson() {
+      const dateStr = todayStr(0);
+      const fileName = `ankh_glamb_backup_${dateStr}.json`;
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`バックアップを保存しました（${fileName}）`);
+    }
+
+    let pendingBackupData = null;
+
+    function triggerImportBackup() {
+      const input = document.getElementById('backupFileInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.customers) || !Array.isArray(parsed.stores) || !Array.isArray(parsed.staffList)) {
+            showToast('バックアップファイルの形式が正しくありません');
+            return;
+          }
+          pendingBackupData = parsed;
+          openPinConfirm('restore');
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function reloadLatestVersion() {
+      const base = location.origin + location.pathname;
+      location.replace(base + '?v=' + Date.now());
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
