@@ -451,7 +451,7 @@
           <button class="btn btn-danger" onclick="openPinConfirm('wipe')">全顧客データを消去（0件にする）</button>
         </div>
       </div>
-      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.8</span></div>
+      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.9</span></div>
     </section>
   </main>
 
@@ -1096,7 +1096,7 @@
     function renderDetail() {
       const c = state.customers.find(x => x.id === selectedCustomerId);
       if (!c) return switchView('customers', true);
-      const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}" style="${getStaffColorStyle(c.shimei)}" style="margin-left:8px;"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
+      const shimeiHtml = c.shimei ? `<span class="shimei-badge ${getStaffColorClass(c.shimei)}" style="${getStaffColorStyle(c.shimei)} margin-left:8px;"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
       document.getElementById('detailProfile').innerHTML = `<div><div style="margin-bottom:6px;"><span class="store-pill">${getStoreName(c.storeId)}</span></div><div style="font-size:20px; font-weight:700; color:var(--navy); display:flex; align-items:center;">${c.name}${shimeiHtml}</div></div>`;
       let grid = '';
       for (let i = 1; i <= 20; i++) {
@@ -1883,6 +1883,58 @@
 
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
     loadState();
+  </script>
+
+  <!-- LINEアプリ内ブラウザ向け 外部ブラウザ案内バナー -->
+  <script>
+    (function () {
+      if (!/Line/i.test(navigator.userAgent)) return;
+
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const browserName = isIOS ? 'Safari' : 'Chromeなど外部ブラウザ';
+
+      const banner = document.createElement('div');
+      banner.style.cssText = `
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 99999;
+        background: #0B1221;
+        color: #FFFFFF;
+        font-size: 13px;
+        line-height: 1.5;
+        padding: 12px 14px;
+        border-bottom: 2px solid #A68959;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      `;
+
+      banner.innerHTML = `
+        <div>
+          <strong style="color:#E2D2B5;">${browserName}で開いてください</strong><br>
+          LINE内だと古い画面が表示されることがあります。右下の <b>🧭（または︙）</b> →「他のブラウザで開く」をおすすめします。
+        </div>
+        <button type="button" aria-label="閉じる" style="
+          background: rgba(255,255,255,0.18);
+          color: #fff;
+          border: none;
+          border-radius: 6px;
+          padding: 6px 10px;
+          font-size: 12px;
+          font-weight: 600;
+          flex-shrink: 0;
+          cursor: pointer;
+        ">閉じる</button>
+      `;
+
+      banner.querySelector('button').addEventListener('click', () => {
+        banner.remove();
+      });
+
+      document.body.appendChild(banner);
+    })();
   </script>
 </body>
 </html>
