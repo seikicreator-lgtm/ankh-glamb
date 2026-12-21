@@ -111,15 +111,8 @@
     .stamp-fraction span { font-size: 13px; color: var(--text-sub); font-weight: 600; }
     .free-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #9A3412; background: #FFFBF5; border: 1px solid #F59E0B; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 
-    /* まとめて来店 担当スタッフプルダウン（iOSでも崩れないラッパー方式） */
-    .bulk-cast-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      flex-shrink: 0;
-    }
+    /* まとめて来店 担当スタッフプルダウン */
+    .bulk-cast-wrap { position: relative; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid transparent; flex-shrink: 0; }
     .bulk-cast-wrap.color-blue { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
     .bulk-cast-wrap.color-gold { background: #FEFCE8; color: #A16207; border-color: #FDE047; }
     .bulk-cast-wrap.color-rose { background: #FFF1F2; color: #BE123C; border-color: #FDA4AF; }
@@ -127,65 +120,12 @@
     .bulk-cast-wrap.color-orange { background: #FFF7ED; color: #C2410C; border-color: #FDBA74; }
     .bulk-cast-wrap.color-teal { background: #F0FDFA; color: #0F766E; border-color: #5EEAD4; }
     .bulk-cast-wrap.color-black { background: #F1F5F9; color: #0F172A; border-color: #64748B; }
-    .bulk-cast-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background: transparent;
-      border: none;
-      border-radius: 999px;
-      padding: 4px 26px 4px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: inherit;
-      cursor: pointer;
-      outline: none;
-      font-family: inherit;
-    }
-    .bulk-cast-chevron {
-      position: absolute;
-      right: 9px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 11px;
-      height: 11px;
-      pointer-events: none;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .bulk-cast-select { appearance: none; -webkit-appearance: none; background: transparent; border: none; border-radius: 999px; padding: 4px 26px 4px 12px; font-size: 12px; font-weight: 700; line-height: 1.3; color: inherit; cursor: pointer; outline: none; font-family: inherit; }
+    .bulk-cast-chevron { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); width: 11px; height: 11px; pointer-events: none; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* まとめて来店 決定ボタンのみ */
-    #bulkActionBar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(var(--nav-height) + 14px);
-      display: none;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 950;
-    }
+    #bulkActionBar { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-height) + 14px); display: none; justify-content: center; pointer-events: none; z-index: 950; }
     #bulkActionBar.show { display: flex; }
-    .bulk-confirm-btn {
-      pointer-events: auto;
-      background: var(--gold);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      width: auto;
-      padding: 10px 28px;
-      font-size: 15px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(11, 18, 33, 0.22);
-      cursor: pointer;
-    }
+    .bulk-confirm-btn { pointer-events: auto; background: var(--gold); color: #fff; border: none; border-radius: 999px; width: auto; padding: 10px 28px; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; box-shadow: 0 6px 18px rgba(11, 18, 33, 0.22); cursor: pointer; }
 
     /* スタッフカラー */
     .staff-badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; line-height: 1.3; }
@@ -271,8 +211,6 @@
     .cast-row-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .cast-row-name { font-size: 14px; font-weight: 700; color: var(--navy); }
     .cast-row-chevron { color: var(--text-sub); font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .date-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-    .date-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid transparent; font-weight: 600; white-space: nowrap; }
 
     .staff-agg-card { background: var(--bg-ivory); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
     .staff-agg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -310,17 +248,7 @@
     .sw-purple { background: #9333EA; } .sw-orange { background: #EA580C; } .sw-teal { background: #0D9488; } .sw-black { background: #1E293B; }
 
     /* ボトムナビ */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      width: 100%;
-      height: var(--nav-height);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      z-index: 900;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; height: var(--nav-height); background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); z-index: 900; }
     .nav-item { background: none; border: none; color: var(--text-sub); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
     .nav-item.active { color: var(--gold-dark); }
     .nav-icon { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -482,7 +410,7 @@
           <button class="btn btn-danger" onclick="openPinConfirm('wipe')">全顧客データを消去（0件にする）</button>
         </div>
       </div>
-      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.1</span></div>
+      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.2</span></div>
     </section>
   </main>
 
@@ -523,7 +451,7 @@
     </div>
   </div>
 
-  <!-- 施術記録モーダル（1画面コンパクト） -->
+  <!-- 施術記録モーダル -->
   <div class="modal-backdrop" id="recordModal">
     <div class="modal">
       <div class="modal-title" id="recordModalTitle">ご来店記録</div>
@@ -542,9 +470,9 @@
           <div>
             <label class="form-label">メニュー</label>
             <select id="mRecMenu" class="select" style="padding:10px 30px 10px 10px;" onchange="onRecMenuChange()">
-              <option value="ヘアセット">ヘアセット</option>
-              <option value="ヘアメイク">ヘアメイク</option>
-              <option value="カット">カット</option>
+              <option value="セット">セット</option>
+              <option value="メイク">メイク</option>
+              <option value="美容メニュー">美容メニュー</option>
               <option value="その他">その他</option>
             </select>
           </div>
@@ -554,7 +482,7 @@
           </div>
         </div>
         <div class="form-group" id="customMenuWrap" style="display:none;">
-          <input type="text" id="mRecCustomMenu" class="input" style="padding:10px;" placeholder="メニュー名を入力" />
+          <input type="text" id="mRecCustomMenu" class="input" style="padding:10px;" placeholder="メニュー名を入力（例：カット・カラー）" />
         </div>
         <div class="form-group">
           <label class="form-label">支払方法</label>
@@ -710,7 +638,8 @@
             date,
             type: isFree ? 'free_cut' : 'hairset',
             staffName,
-            menuName: isFree ? '無料カット' : 'ヘアセット',
+            menuName: isFree ? '無料カット' : 'セット',
+            menuCategory: isFree ? 'free_cut' : 'セット',
             price: isFree ? 0 : 2000,
             payMethod,
             nomFee: (!isFree && c.shimei === staffName) ? 500 : 0,
@@ -874,7 +803,8 @@
         state.history.push({
           id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           customerId: c.id, date, type: 'hairset', staffName,
-          menuName: 'ヘアセット',
+          menuName: 'セット',
+          menuCategory: 'セット',
           price: st ? st.defaultPrice : 2000,
           payMethod: st ? st.defaultPay : 'receivable',
           nomFee: (c.shimei === staffName && st) ? st.defaultNomFee : 0,
@@ -942,7 +872,7 @@
       const hist = state.history.filter(h => h.customerId === c.id).sort((a, b) => b.date.localeCompare(a.date));
       const payLabel = { receivable: '売掛', cash: '現金', card: 'クレカ等' };
       document.getElementById('detailHistory').innerHTML = hist.length
-        ? hist.map(h => `<div class="history-item"><div><div style="font-size:13px; font-weight:600;">${h.date} ${h.type === 'free_cut' ? '✂️ 無料カット' : (h.menuName || '')} ${h.price ? `¥${Number(h.price).toLocaleString()} (${payLabel[h.payMethod] || ''})` : ''}</div><div style="margin-top:4px;"><span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span></div></div><button class="btn btn-danger btn-sm" onclick="undoHistory('${h.id}')">取消</button></div>`).join('')
+        ? hist.map(h => `<div class="history-item"><div><div style="font-size:13px; font-weight:600;">${h.date} ${h.type === 'free_cut' ? '✂️ 無料カット' : (h.menuName || 'セット')} ${h.price ? `¥${Number(h.price).toLocaleString()} (${payLabel[h.payMethod] || ''})` : ''}</div><div style="margin-top:4px;"><span class="staff-badge ${getStaffColorClass(h.staffName)}">${h.staffName}</span></div></div><button class="btn btn-danger btn-sm" onclick="undoHistory('${h.id}')">取消</button></div>`).join('')
         : '<div style="font-size:13px; color:var(--text-sub);">履歴はまだありません</div>';
     }
 
@@ -993,7 +923,17 @@
 
     function setRecPay(p) { recPay = p; document.querySelectorAll('#mRecPayGroup .pay-toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === p)); }
     function setRecNomPay(p) { recNomPay = p; document.querySelectorAll('#mRecNomPayGroup .pay-toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.npay === p)); }
-    function onRecMenuChange() { document.getElementById('customMenuWrap').style.display = document.getElementById('mRecMenu').value === 'その他' ? 'block' : 'none'; }
+    function onRecMenuChange() {
+      const val = document.getElementById('mRecMenu').value;
+      const wrap = document.getElementById('customMenuWrap');
+      const input = document.getElementById('mRecCustomMenu');
+      if (val === '美容メニュー' || val === 'その他') {
+        wrap.style.display = 'block';
+        input.placeholder = val === '美容メニュー' ? '美容メニュー名を入力（例：カット、カラー）' : 'メニュー名を入力';
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
 
     function openRecordModal(type) {
       const c = state.customers.find(x => x.id === selectedCustomerId);
@@ -1006,7 +946,7 @@
       document.getElementById('mRecStaff').innerHTML = state.staffList.map(s => `<option value="${s}">${s}</option>`).join('');
       document.getElementById('mRecStaff').value = c.shimei || state.lastStaffName || state.staffList[0] || '';
       document.getElementById('recSalesFields').style.display = type === 'free_cut' ? 'none' : 'block';
-      document.getElementById('mRecMenu').value = 'ヘアセット';
+      document.getElementById('mRecMenu').value = 'セット';
       document.getElementById('customMenuWrap').style.display = 'none';
       document.getElementById('mRecCustomMenu').value = '';
       document.getElementById('mRecPrice').value = st ? st.defaultPrice : 2000;
@@ -1015,6 +955,7 @@
       setRecNomPay(st ? st.defaultNomPay : 'receivable');
       document.getElementById('recordModal').classList.add('show');
     }
+
     function saveRecord() {
       const c = state.customers.find(x => x.id === selectedCustomerId);
       if (!c) return;
@@ -1022,22 +963,31 @@
       const staffName = document.getElementById('mRecStaff').value;
       state.lastStaffName = staffName;
       let achievedFreeCut = false;
-      let menuName = '無料カット', price = 0, nomFee = 0;
+      let menuName = '無料カット', price = 0, nomFee = 0, menuCategory = 'free_cut';
       if (recordType === 'hairset') {
         c.stamps += 1;
         if (c.stamps >= 20) { c.stamps = 0; c.freeCutStock += 1; achievedFreeCut = true; }
         const selMenu = document.getElementById('mRecMenu').value;
-        menuName = selMenu === 'その他' ? (document.getElementById('mRecCustomMenu').value.trim() || 'その他') : selMenu;
+        const customText = document.getElementById('mRecCustomMenu').value.trim();
+        menuCategory = selMenu;
+        if (selMenu === '美容メニュー') {
+          menuName = customText ? `美容メニュー（${customText}）` : '美容メニュー';
+        } else if (selMenu === 'その他') {
+          menuName = customText || 'その他';
+        } else {
+          menuName = selMenu;
+        }
         price = Number(document.getElementById('mRecPrice').value) || 0;
         nomFee = Number(document.getElementById('mRecNomFee').value) || 0;
       } else {
         c.freeCutStock -= 1;
       }
-      state.history.push({ id: 'h_' + Date.now(), customerId: c.id, date, type: recordType, staffName, menuName, price, payMethod: recPay, nomFee, nomPayMethod: recNomPay, achievedFreeCut });
+      state.history.push({ id: 'h_' + Date.now(), customerId: c.id, date, type: recordType, staffName, menuName, menuCategory, price, payMethod: recPay, nomFee, nomPayMethod: recNomPay, achievedFreeCut });
       saveState(); closeModal('recordModal');
       if (achievedFreeCut) document.getElementById('achieveModal').classList.add('show'); else showToast('記録しました');
       renderDetail();
     }
+
     function undoHistory(hid) {
       openConfirm('記録の取消', 'この記録を取り消しますか？', () => {
         const idx = state.history.findIndex(h => h.id === hid);
@@ -1081,6 +1031,32 @@
       }
       return `${y}年${m}月`;
     }
+
+    function getMenuCat(h) {
+      if (h.type === 'free_cut') return 'free_cut';
+      if (h.menuCategory) return h.menuCategory;
+      const m = h.menuName || '';
+      if (m === 'メイク' || m === 'ヘアメイク') return 'メイク';
+      if (m === '美容メニュー' || m.startsWith('美容メニュー') || m === 'カット') return '美容メニュー';
+      if (m === 'セット' || m === 'ヘアセット' || m === '') return 'セット';
+      return 'その他';
+    }
+    function buildMenuSubText(logs) {
+      let cSet = 0, cMake = 0, cBeauty = 0, cOther = 0;
+      logs.forEach(h => {
+        const cat = getMenuCat(h);
+        if (cat === 'セット') cSet++;
+        else if (cat === 'メイク') cMake++;
+        else if (cat === '美容メニュー') cBeauty++;
+        else if (cat === 'その他') cOther++;
+      });
+      const parts = [`セット ${cSet}`];
+      if (cMake > 0) parts.push(`メイク ${cMake}`);
+      if (cBeauty > 0) parts.push(`美容 ${cBeauty}`);
+      if (cOther > 0) parts.push(`その他 ${cOther}`);
+      return parts.join(' / ');
+    }
+
     function renderReport() {
       if (!reportDateStr) reportDateStr = todayStr(0);
       const periodLabel = formatPeriodLabel(reportDateStr);
@@ -1106,7 +1082,7 @@
         const freeCuts = filtered.filter(h => h.type === 'free_cut').length;
         const uniquePeople = new Set(filtered.map(h => h.customerId)).size;
         document.getElementById('reportSummary').innerHTML = `
-          <div class="summary-card"><div class="summary-label">ヘアセット回数</div><div class="summary-num">${hairsets}</div></div>
+          <div class="summary-card"><div class="summary-label">来店回数</div><div class="summary-num">${hairsets}</div></div>
           <div class="summary-card clickable" onclick="toggleFreeCutList()"><div class="summary-label">無料カット利用 ${showFreeCutList ? '▴' : '▾'}</div><div class="summary-num gold">${freeCuts}</div></div>
           <div class="summary-card"><div class="summary-label">来店人数</div><div class="summary-num">${uniquePeople}</div></div>
         `;
@@ -1126,11 +1102,9 @@
         const totalAll = filtered.length || 1;
         const staffStats = state.staffList.map(staffName => {
           const sLogs = filtered.filter(h => h.staffName === staffName);
-          const sSets = sLogs.filter(h => h.type === 'hairset').length;
-          const sCuts = sLogs.filter(h => h.type === 'free_cut').length;
           let sShimei = 0, sFree = 0;
           sLogs.forEach(h => { const c = state.customers.find(x => x.id === h.customerId); if (c && c.shimei === staffName) sShimei++; else sFree++; });
-          return { staffName, total: sLogs.length, sSets, sCuts, sShimei, sFree, logs: sLogs };
+          return { staffName, total: sLogs.length, subText: buildMenuSubText(sLogs), sShimei, sFree, logs: sLogs };
         }).sort((a, b) => b.total - a.total);
 
         document.getElementById('reportStaffList').innerHTML = staffStats.map(st => {
@@ -1140,9 +1114,9 @@
           const castsHtml = isOpen ? `<div class="staff-agg-casts">${st.logs.map(h => {
             const c = state.customers.find(x => x.id === h.customerId);
             if (!c) return '';
-            return `<div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')"><div><div style="font-size:13px; font-weight:700;">${h.date.slice(5).replace('-', '/')} ${c.name}</div><div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div></div><span style="font-size:12px; font-weight:600; color:var(--text-sub);">${h.type === 'free_cut' ? '無料カット' : (h.menuName || 'ヘアセット')}</span></div>`;
+            return `<div class="staff-agg-cast-item" onclick="event.stopPropagation(); openDetail('${c.id}')"><div><div style="font-size:13px; font-weight:700;">${h.date.slice(5).replace('-', '/')} ${c.name}</div><div style="font-size:11px; color:var(--text-sub);">${getStoreName(c.storeId)}</div></div><span style="font-size:12px; font-weight:600; color:var(--text-sub);">${h.type === 'free_cut' ? '無料カット' : (h.menuName || 'セット')}</span></div>`;
           }).join('') || '<div style="font-size:12px; color:var(--text-sub);">記録なし</div>'}</div>` : '';
-          return `<div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')"><div class="staff-agg-top"><span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span><div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div></div><div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div><div class="staff-agg-sub"><span>セット ${st.sSets}</span><span>指名 ${st.sShimei} / フリー ${st.sFree}</span></div>${castsHtml}</div>`;
+          return `<div class="staff-agg-card" onclick="toggleStaffExpand('${st.staffName}')"><div class="staff-agg-top"><span class="staff-badge ${getStaffColorClass(st.staffName)}">${st.staffName}</span><div class="staff-agg-count">${st.total} <span>件 (${pct}%) ${isOpen ? '▴' : '▾'}</span></div></div><div class="staff-agg-bar-bg"><div class="staff-agg-bar bar-${col}" style="width:${pct}%;"></div></div><div class="staff-agg-sub"><span>${st.subText}</span><span>指名 ${st.sShimei} / フリー ${st.sFree}</span></div>${castsHtml}</div>`;
         }).join('');
 
         const storeMap = new Map();
@@ -1154,15 +1128,14 @@
         let storeGroupsHtml = '';
         state.stores.map(s => s.id).filter(id => storeMap.has(id)).forEach(storeId => {
           const items = storeMap.get(storeId);
-          const sSets = items.filter(x => x.h.type === 'hairset').length;
-          const sCuts = items.filter(x => x.h.type === 'free_cut').length;
+          const storeSubText = buildMenuSubText(items.map(x => x.h));
           const castMap = new Map();
           items.forEach(({ h, c }) => { if (!castMap.has(c.id)) castMap.set(c.id, { c, logs: [] }); castMap.get(c.id).logs.push(h); });
           const castCards = Array.from(castMap.values()).map(({ c, logs }) => {
             const staffBadges = reportPeriod === 'day' ? logs.map(l => `<span class="staff-badge ${getStaffColorClass(l.staffName)}">${l.staffName}</span>`).join(' ') : '';
             return `<div class="cast-row-card" onclick="openDetail('${c.id}')"><div class="cast-row-left"><div class="cast-row-main"><span class="cast-row-name">${c.name}</span>${staffBadges}</div></div><span class="cast-row-chevron">›</span></div>`;
           }).join('');
-          storeGroupsHtml += `<div class="store-group"><div class="store-group-header"><span class="store-group-name">${getStoreName(storeId)}</span><span class="store-group-stats">セット ${sSets}</span></div><div class="gold-bar"></div>${castCards}</div>`;
+          storeGroupsHtml += `<div class="store-group"><div class="store-group-header"><span class="store-group-name">${getStoreName(storeId)}</span><span class="store-group-stats">${storeSubText}</span></div><div class="gold-bar"></div>${castCards}</div>`;
         });
         document.getElementById('reportCastList').innerHTML = storeGroupsHtml
           ? `<div class="card"><div style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px;">店舗別・来店キャスト一覧</div>${storeGroupsHtml}</div>`
@@ -1182,13 +1155,14 @@
         if (!c) return;
         const p = Number(h.price) || 0;
         const nf = Number(h.nomFee) || 0;
-        const isHairsetMenu = !h.menuName || h.menuName === 'ヘアセット' || h.menuName === 'ヘアメイク';
+        const cat = getMenuCat(h);
+        const isHairsetMenu = (cat === 'セット' || cat === 'メイク');
         const lines = [];
         let rowHair = 0, rowBeauty = 0;
 
         if (p > 0 && matchPay(h.payMethod)) {
           if (isHairsetMenu) rowHair += p; else rowBeauty += p;
-          lines.push({ date: h.date, label: `${h.date.slice(5).replace('-', '/')} ${h.menuName || 'ヘアセット'}（${h.staffName}）`, amount: p });
+          lines.push({ date: h.date, label: `${h.date.slice(5).replace('-', '/')} ${h.menuName || 'セット'}（${h.staffName}）`, amount: p });
         }
         if (nf > 0 && matchPay(h.nomPayMethod)) {
           rowHair += nf;
@@ -1222,8 +1196,8 @@
           <div class="sales-hero-num">¥${grandTotal.toLocaleString()}</div>
           <div class="sales-hero-divider"></div>
           <div class="sales-hero-sub">
-            <span>ヘアセット（指名込）：¥${totalHairset.toLocaleString()}</span>
-            <span>美容メニュー：¥${totalBeauty.toLocaleString()}</span>
+            <span>セット・メイク（指名込）：¥${totalHairset.toLocaleString()}</span>
+            <span>美容・その他：¥${totalBeauty.toLocaleString()}</span>
           </div>
         </div>
       `;
@@ -1251,7 +1225,7 @@
               <span class="store-sales-name">${getStoreName(storeId)}</span>
               <span class="store-sales-total">合計 ¥${stTotal.toLocaleString()}</span>
             </div>
-            <div class="store-sales-sub">ヘアセット（指名込）：¥${stObj.hair.toLocaleString()}　美容メニュー：¥${stObj.beauty.toLocaleString()}</div>
+            <div class="store-sales-sub">セット・メイク（指名込）：¥${stObj.hair.toLocaleString()}　美容・その他：¥${stObj.beauty.toLocaleString()}</div>
             <div class="gold-bar"></div>
             ${castBoxes}
           </div>`;
@@ -1291,11 +1265,11 @@
           ${isOpen ? `
             <div class="store-rule-panel">
               <div>
-                <label class="form-label">ヘアセット料金（円）</label>
+                <label class="form-label">セット料金（円）</label>
                 <input type="number" class="input" style="padding:10px;" value="${st.defaultPrice}" onchange="updateStoreRule(${i}, 'defaultPrice', this.value)" />
               </div>
               <div>
-                <label class="form-label">ヘアセット支払い</label>
+                <label class="form-label">セット支払い</label>
                 <div class="store-pay-seg">
                   <button type="button" class="store-pay-btn ${setPay === 'receivable' ? 'active-receivable' : ''}" onclick="updateStoreRule(${i}, 'defaultPay', 'receivable'); renderSettings();">売掛</button>
                   <button type="button" class="store-pay-btn ${setPay === 'cash' ? 'active-cash' : ''}" onclick="updateStoreRule(${i}, 'defaultPay', 'cash'); renderSettings();">現金</button>
