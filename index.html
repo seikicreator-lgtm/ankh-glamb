@@ -194,9 +194,12 @@
     .sales-cast-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
     .sales-detail-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-sub); font-weight: 500; padding: 2px 0; }
 
-    .period-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-    .period-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--navy); cursor: pointer; white-space: nowrap; }
-    .period-label { font-size: 15px; font-weight: 700; color: var(--navy); text-align: center; }
+    .period-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 14px; width: 100%; }
+    .period-btn { flex-shrink: 0; height: 38px; padding: 0 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--navy); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+    .period-label-wrap { flex: 1; min-width: 0; height: 38px; padding: 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; box-shadow: 0 1px 4px rgba(11,18,33,0.04); }
+    .period-cal-icon { width: 15px; height: 15px; stroke: var(--gold-dark); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .period-label { font-size: 14px; font-weight: 700; color: var(--navy); text-align: center; white-space: nowrap; line-height: 1; }
+    .period-date-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; -webkit-appearance: none; appearance: none; border: none; background: transparent; }
     .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 8px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .summary-card.clickable { cursor: pointer; }
@@ -369,7 +372,11 @@
       </div>
       <div class="period-nav">
         <button class="period-btn" onclick="shiftReportDate(-1)">＜ 前へ</button>
-        <div class="period-label" id="reportPeriodLabel"></div>
+        <div class="period-label-wrap" onclick="openReportDatePicker()">
+          <svg class="period-cal-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="period-label" id="reportPeriodLabel"></span>
+          <input type="date" id="reportDatePicker" class="period-date-input" onchange="onReportDatePick(this.value)" />
+        </div>
         <button class="period-btn" onclick="shiftReportDate(1)">次へ ＞</button>
       </div>
       <select id="reportStoreFilter" class="select" style="margin-bottom:14px;" onchange="renderReport()"></select>
@@ -433,7 +440,7 @@
           <button class="btn btn-danger" onclick="openPinConfirm('wipe')">全顧客データを消去（0件にする）</button>
         </div>
       </div>
-      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.3</span></div>
+      <div style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:8px;">Version <span id="appVersionText">V2.4</span></div>
     </section>
   </main>
 
@@ -1633,8 +1640,43 @@
     }
 
     function reloadLatestVersion() {
+      if (location.protocol === 'about:' || location.origin === 'null' || !location.pathname || location.href.startsWith('data:') || location.href.startsWith('blob:')) {
+        showToast('プレビュー環境では再読み込みできません。GitHub Pages上で動作します');
+        return;
+      }
       const base = location.origin + location.pathname;
       location.replace(base + '?v=' + Date.now());
+    }
+
+    function syncReportDatePicker() {
+      const picker = document.getElementById('reportDatePicker');
+      if (!picker) return;
+      if (reportPeriod === 'month') {
+        picker.type = 'month';
+        picker.value = (reportDateStr || todayStr(0)).slice(0, 7);
+      } else {
+        picker.type = 'date';
+        picker.value = reportDateStr || todayStr(0);
+      }
+    }
+
+    function openReportDatePicker() {
+      const picker = document.getElementById('reportDatePicker');
+      if (!picker) return;
+      syncReportDatePicker();
+      if (typeof picker.showPicker === 'function') {
+        try { picker.showPicker(); } catch (e) {}
+      }
+    }
+
+    function onReportDatePick(val) {
+      if (!val) return;
+      if (reportPeriod === 'month') {
+        reportDateStr = val.length === 7 ? val + '-01' : val;
+      } else {
+        reportDateStr = val;
+      }
+      renderReport();
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
