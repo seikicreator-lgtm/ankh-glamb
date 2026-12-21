@@ -898,7 +898,6 @@
             </div>
           </div>`;
       }).join('');
-      initStoreDragSort();
     }
 
     function initStoreDragSort() {
@@ -1484,6 +1483,7 @@
             </div>` : ''}
         </div>`;
       }).join('');
+      initStoreDragSort();
     }
 
     function setStaffColor(name, col) { state.staffColors[name] = col; saveState(); renderSettings(); showToast('カラーを更新しました'); }
